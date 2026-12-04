@@ -257,12 +257,24 @@ type PushPayload = {
 	data?: PushNotificationData
 }
 
-self.addEventListener("push", (event) => {
-	if (!event.data) {
-		return
+// Every push must show a notification: Safari cancels the subscription of a
+// site whose pushes show nothing, and Chrome shows its own "updated in the
+// background" message instead. So a push with no data, or data that isn't
+// JSON, still shows something.
+function readPayload(data: PushMessageData | null): PushPayload {
+	if (!data) {
+		return {}
 	}
 
-	const payload: PushPayload = event.data.json()
+	try {
+		return data.json() as PushPayload
+	} catch {
+		return { body: data.text() }
+	}
+}
+
+self.addEventListener("push", (event) => {
+	const payload = readPayload(event.data)
 
 	// `renotify`, `actions` (the notification's buttons) and `image` are real,
 	// supported NotificationOptions fields missing from TypeScript's bundled
