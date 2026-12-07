@@ -227,7 +227,7 @@ export default function MailThreadView({
 				)}
 			</div>
 
-			<div className="min-h-0 flex-1 overflow-y-auto lg:p-3 py-2 pb-20 space-y-2">
+			<div className="min-h-0 flex-1 overflow-y-auto lg:p-3 lg:pb-20 py-2 pb-20 space-y-2">
 				{thread.messages.map((message) => (
 					<MailMessageBubble
 						key={message.id}

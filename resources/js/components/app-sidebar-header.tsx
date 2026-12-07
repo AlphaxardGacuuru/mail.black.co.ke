@@ -4,7 +4,7 @@ import { MailgunAccountSwitcher } from "@/components/mailgun-account-switcher"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useRouterState } from "@tanstack/react-router"
 import { useConversation } from "@/queries/chat"
-import { useLabels, useMailThread } from "@/queries/mail"
+import { useLabels } from "@/queries/mail"
 import { cn } from "@/lib/utils"
 import type { BreadcrumbItem as BreadcrumbItemType } from "@/types"
 import { NotificationsBell } from "@/components/notifications-bell"
@@ -22,7 +22,6 @@ export function AppSidebarHeader({
 	const { data: labels } = useLabels()
 	const labelId = pathname.match(/^\/mail\/labels\/([^/]+)/)?.[1]
 	const threadId = pathname.match(/^\/mail\/([^/]+)\/show/)?.[1]
-	const { data: thread } = useMailThread(threadId ?? null)
 	const folder = pathname.match(/^\/mail\/([^/]+)/)?.[1]
 	const folderTitles: Record<string, string> = {
 		archive: "Archive",
@@ -32,7 +31,7 @@ export function AppSidebarHeader({
 		compose: "New message",
 	}
 	const mailTitle = threadId
-		? thread?.subject || "(no subject)"
+		? "Mail"
 		: labelId
 			? (labels?.find((label) => label.id === labelId)?.name ?? "Label")
 			: pathname === "/mail" || pathname === "/mail/"
