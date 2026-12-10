@@ -33,6 +33,8 @@ class UserService extends Service
 		$query = $this->search(User::query(), $request);
 
 		return $query
+			->withCount('referralsMade')
+			->with('referral.referrer:id,name')
 			->orderBy('id', 'DESC')
 			->paginate($request->integer('per_page', 15));
 	}

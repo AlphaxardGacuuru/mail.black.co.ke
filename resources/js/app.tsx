@@ -23,6 +23,7 @@ import AppLayout from "@/layouts/app-layout"
 import AuthLayout from "@/layouts/auth-layout"
 import SettingsLayout from "@/layouts/settings/layout"
 import AdminLayout from "@/layouts/admin/layout"
+import { captureReferralCode } from "@/lib/referral"
 import { AppProvider } from "@/contexts/AppContext"
 import { discoverPageRoutes } from "@/router/page-routes"
 import NotFound from "@/components/not-found"
@@ -216,6 +217,8 @@ function PageRenderer() {
 }
 
 // ─── Mount ───────────────────────────────────────────────────────────────────
+
+captureReferralCode()
 
 const container = document.getElementById("app")
 

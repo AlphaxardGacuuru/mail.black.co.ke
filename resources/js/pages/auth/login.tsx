@@ -16,6 +16,7 @@ import { request } from "@/routes/password"
 import toast from "@/lib/toast"
 import { useApp } from "@/contexts/AppContext"
 import { invalidateAuth } from "@/middleware/auth"
+import { withReferralCode } from "@/lib/referral"
 
 type Props = {
 	status?: string
@@ -146,7 +147,7 @@ export default function Login({
 								disabled={googleLoading || processing}
 								asChild>
 								<a
-									href={googleLoginUrl}
+									href={withReferralCode(googleLoginUrl)}
 									onClick={(event) => {
 										if (googleLoading || processing) {
 											event.preventDefault()

@@ -7,6 +7,7 @@ import {
 	LogIn,
 	ShieldCheck,
 	Telescope,
+	UserPlus,
 	Users,
 	Webhook,
 } from "lucide-react"
@@ -45,6 +46,7 @@ const ADMIN_ITEMS: AdminItem[] = [
 	{ title: "Webhooks", href: "/admin/webhooks", icon: Webhook },
 	{ title: "Users", href: "/admin/users", icon: Users },
 	{ title: "Logins", href: "/admin/logins", icon: LogIn },
+	{ title: "Referrals", href: "/admin/referrals", icon: UserPlus },
 	{
 		title: "AI usage",
 		href: "/admin/ai-usage",

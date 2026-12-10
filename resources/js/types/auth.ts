@@ -29,6 +29,8 @@ export type User = {
 	// Confirms deleting their account with their email, not a password.
 	signsInWithGoogle?: boolean
 	can_view_ai_usage?: boolean
+	/** How many people signed up with this user's referral link. */
+	referralsCount?: number
 	created_at: string
 	updated_at: string
 	mailgunDomains?: MailgunDomain[]

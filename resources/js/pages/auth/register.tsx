@@ -12,6 +12,11 @@ import { store } from "@/routes/register"
 import toast from "@/lib/toast"
 import { useApp } from "@/contexts/AppContext"
 import { invalidateAuth } from "@/middleware/auth"
+import {
+	clearReferralCode,
+	storedReferralCode,
+	withReferralCode,
+} from "@/lib/referral"
 
 type Props = {
 	canGoogleLogin: boolean
@@ -53,12 +58,14 @@ export default function Register({
 					password,
 					password_confirmation: passwordConfirmation,
 					device_name: "web",
+					ref: storedReferralCode(),
 				},
 			})
 			.then((response) => {
 				toast.success(response.data.message)
 
 				props.setLocalStorage("sanctumToken", response.data.data)
+				clearReferralCode()
 				invalidateAuth()
 
 				navigate({
@@ -115,7 +122,7 @@ export default function Register({
 								disabled={googleLoading || processing}
 								asChild>
 								<a
-									href={googleLoginUrl}
+									href={withReferralCode(googleLoginUrl)}
 									onClick={(event) => {
 										if (googleLoading || processing) {
 											event.preventDefault()

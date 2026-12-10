@@ -53,6 +53,13 @@ class UserResource extends JsonResource
             "signsInWithGoogle" => filled($this->google_id),
             "can_view_ai_usage" => Gate::forUser($this->resource)
                 ->allows('viewAiUsage'),
+            "referralsCount" => $this->referrals_made_count ?? $this
+                ->referralsMade()
+                ->count(),
+            // Only on the admin users list, which loads it.
+            "referredBy" => $this->whenLoaded('referral', fn () => $this->referral?->referrer
+                ? ['id' => $this->referral->referrer->id, 'name' => $this->referral->referrer->name]
+                : null),
             "createdAt" => $this->created_at,
         ];
     }

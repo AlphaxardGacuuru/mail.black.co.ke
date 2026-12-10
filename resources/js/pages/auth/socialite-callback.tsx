@@ -4,6 +4,7 @@ import toast from "@/lib/toast"
 import { useApp } from "@/contexts/AppContext"
 import { invalidateAuth } from "@/middleware/auth"
 import { CheckCircle2, Circle, Loader2 } from "lucide-react"
+import { clearReferralCode } from "@/lib/referral"
 
 type StepStatus = "pending" | "active" | "done"
 
@@ -60,6 +61,7 @@ export default function SocialiteCallback() {
 
 			if (token) {
 				setLocalStorage("sanctumToken", token)
+				clearReferralCode()
 				invalidateAuth()
 				toast.success(message ?? "Logged in")
 				navigate({ to: "/mail" })

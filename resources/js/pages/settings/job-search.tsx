@@ -1,12 +1,6 @@
 import { useNavigate } from "@tanstack/react-router"
 import { formatDistanceToNow } from "date-fns"
-import {
-	BellRing,
-	Copy,
-	ExternalLink,
-	LoaderCircle,
-	Trash2,
-} from "lucide-react"
+import { LoaderCircle, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import Heading from "@/components/heading"
@@ -103,114 +97,6 @@ function SettingsForm({ state }: { state: JobSearchState }) {
 				</Button>
 			</div>
 		</form>
-	)
-}
-
-// ─── Job alerts ──────────────────────────────────────────────────────────────
-
-const ALERT_SITES = [
-	{
-		name: "LinkedIn",
-		url: "https://www.linkedin.com/jobs/",
-		how: "Search for a role, then set an alert. LinkedIn emails your primary address, so make this address your primary email on LinkedIn.",
-	},
-	{
-		name: "Fuzu",
-		url: "https://www.fuzu.com/kenya/jobs",
-		how: "Sign up with this address and turn on job alerts.",
-	},
-	{
-		name: "BrighterMonday",
-		url: "https://www.brightermonday.co.ke/jobs",
-		how: "Search for a role, then sign up for job alerts with this address.",
-	},
-	{
-		name: "MyJobMag",
-		url: "https://www.myjobmag.co.ke",
-		how: "Subscribe to job alerts with this address.",
-	},
-	{
-		name: "Indeed",
-		url: "https://www.indeed.com",
-		how: "For remote and international jobs: search, then create a job alert.",
-	},
-]
-
-function JobAlertsSection({ state }: { state: JobSearchState }) {
-	const profile = state.profile
-	const address = state.alertAddress
-
-	function copyAddress(): void {
-		if (!address) {
-			return
-		}
-
-		navigator.clipboard
-			.writeText(address)
-			.then(() => toast.success("Address Copied"))
-			.catch(() => toast.error("Unable to copy the address."))
-	}
-
-	return (
-		<div className="space-y-4">
-			<Heading
-				variant="small"
-				title="Job alerts from other sites"
-				description="Turn on job alerts on these sites with your Black Mail address. Each alert is read as it arrives and its jobs are added to your matches, including from sites we can't search ourselves, like LinkedIn and Fuzu. Jobs there are applied for on the site, so they appear under Apply yourself."
-			/>
-
-			{address ? (
-				<div className="flex flex-wrap items-center gap-3 rounded-lg border p-4">
-					<BellRing className="size-5 shrink-0 text-muted-foreground" />
-					<div className="min-w-0 flex-1">
-						<div className="text-xs text-muted-foreground">
-							Sign up for alerts with
-						</div>
-						<div className="truncate text-sm font-medium">{address}</div>
-					</div>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={copyAddress}>
-						<Copy className="size-4" />
-						Copy
-					</Button>
-				</div>
-			) : (
-				<p className="text-sm text-muted-foreground">
-					Add a mail account first: alerts need to arrive in your Black Mail
-					inbox.
-				</p>
-			)}
-
-			<ul className="divide-y rounded-lg border">
-				{ALERT_SITES.map((site) => (
-					<li
-						key={site.name}
-						className="flex items-start gap-3 p-3">
-						<div className="min-w-0 flex-1">
-							<div className="text-sm font-medium">{site.name}</div>
-							<div className="text-xs text-muted-foreground">{site.how}</div>
-						</div>
-						<a
-							href={site.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-							Open
-							<ExternalLink className="size-3.5" />
-						</a>
-					</li>
-				))}
-			</ul>
-
-			<p className="text-xs text-muted-foreground">
-				{profile?.lastAlertAt
-					? `Last alert read ${formatDistanceToNow(new Date(profile.lastAlertAt), { addSuffix: true })}${profile.lastAlertSource ? ` from ${profile.lastAlertSource}` : ""}.`
-					: "No job alerts received yet. Alerts are read while job search is on."}
-			</p>
-		</div>
 	)
 }
 
@@ -519,10 +405,6 @@ function JobSearchSetup({
 				key={formKey}
 				state={state}
 			/>
-
-			<hr />
-
-			<JobAlertsSection state={state} />
 
 			<hr />
 

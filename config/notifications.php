@@ -78,6 +78,13 @@ return [
             'defaults' => ['in_app' => true, 'push' => true, 'email' => true],
         ],
 
+        'referral_signup' => [
+            'group' => 'Referrals',
+            'label' => 'Friend joined',
+            'description' => 'Someone signs up with your referral link.',
+            'defaults' => ['in_app' => true, 'push' => true, 'email' => true],
+        ],
+
     ],
 
 ];

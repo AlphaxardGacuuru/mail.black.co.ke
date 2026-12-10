@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAiUsageController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminMailgunAccountController;
+use App\Http\Controllers\Admin\AdminReferralController;
 use App\Http\Controllers\Admin\AdminUserLoginController;
 use App\Http\Controllers\Admin\AdminWebhookController;
 use App\Http\Controllers\Chat\ChatAttachmentController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Mail\MailWebhookController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PushActionController;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\Settings\NotificationPreferenceController;
@@ -49,6 +51,8 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('auth', [UserController::class, 'auth']);
+
+    Route::get('referrals/mine', [ReferralController::class, 'mine'])->name('referrals.mine');
 
     // Before the resource routes, which would read it as a thread id.
     Route::get('threads/unread-count', [MailThreadController::class, 'unreadCount']);
@@ -165,6 +169,9 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->name('admin.')->g
     Route::patch('users/{id}/verify', [UserController::class, 'verify'])
             ->name('users.verify');
     Route::delete('mailgun-accounts/{id}', [AdminMailgunAccountController::class, 'destroy'])->name('mailgun-accounts.destroy');
+    Route::post('users/{user}/referrer', [AdminReferralController::class, 'attach'])->name('users.referrer');
+    Route::get('referrals', [AdminReferralController::class, 'index'])->name('referrals.index');
+    Route::get('referrals/recent', [AdminReferralController::class, 'recent'])->name('referrals.recent');
 });
 
 // AI spend is for the same people as Telescope (see the viewAiUsage gate).

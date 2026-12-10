@@ -1,6 +1,5 @@
 import { format, formatDistanceToNow } from "date-fns"
 import {
-	BellRing,
 	Briefcase,
 	ChevronDown,
 	CircleCheck,
@@ -517,27 +516,6 @@ export default function JobApplications({
 						</Link>
 					</div>
 				</div>
-
-				{settings?.profile?.autoApply && !settings.profile.lastAlertAt && (
-					<GlassCard className="space-y-3 p-4 text-sm">
-						<div className="flex gap-3">
-							<BellRing className="size-5 shrink-0 text-muted-foreground" />
-							<span className="min-w-0">
-								Get more matches: turn on job alerts on LinkedIn, Fuzu and other
-								sites with your Black Mail address, and the jobs in them are
-								added here.
-							</span>
-						</div>
-						<div className="flex justify-end">
-							<Link
-								href="/settings/job-search"
-								variant="outline"
-								size="sm">
-								Show me how
-							</Link>
-						</div>
-					</GlassCard>
-				)}
 
 				{isLoading || !settings ? (
 					<GlassCard className="space-y-3 p-5">

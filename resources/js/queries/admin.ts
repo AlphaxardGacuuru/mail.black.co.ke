@@ -58,6 +58,10 @@ export type AdminUser = {
 	avatar: string | null
 	verified: boolean
 	mailgunAccounts: MailgunAccount[]
+	/** How many people signed up with this user's referral link. */
+	referralsCount: number
+	/** Who this user is credited to as a referral, if anyone. */
+	referredBy: { id: string; name: string } | null
 	createdAt: string
 }
 
@@ -66,8 +70,14 @@ type AdminUsersResponse = {
 	meta: { current_page: number; last_page: number; total: number }
 }
 
-export function useAdminUsers(search: string, page = 1, perPage = 20) {
+export function useAdminUsers(
+	search: string,
+	page = 1,
+	perPage = 20,
+	enabled = true
+) {
 	return useQuery({
+		enabled,
 		queryKey: ["admin", "users", search, page, perPage],
 		queryFn: () =>
 			Axios.get<AdminUsersResponse>("api/admin/users", {
@@ -102,6 +112,22 @@ export function useDeleteUser() {
 			Axios.delete<{ message: string }>(`api/admin/users/${userId}`).then(
 				(res) => res.data
 			),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["admin"] })
+		},
+	})
+}
+
+/**
+ * Credits a user to a referrer by hand, for someone who signed up without
+ * a referral link. Can't be changed once set.
+ */
+export function useAttachReferrer() {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: ({ userId, referrerId }: { userId: string; referrerId: string }) =>
+			Axios.post(`api/admin/users/${userId}/referrer`, { referrerId }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["admin"] })
 		},
@@ -262,6 +288,58 @@ export function useAdminUserLogins(search: string, page = 1, perPage = 20) {
 		queryFn: () =>
 			Axios.get<AdminUserLoginsResponse>("api/admin/user-logins", {
 				params: { search: search || undefined, page, per_page: perPage },
+			}).then((res) => res.data),
+		placeholderData: keepPreviousData,
+	})
+}
+
+export type AdminReferral = {
+	id: string
+	referrerName: string | null
+	referredName: string | null
+	createdAt: string
+}
+
+export type AdminReferralLeaderboardEntry = {
+	userId: string
+	name: string
+	avatar: string | null
+	referralsCount: number
+}
+
+type AdminReferralsSummary = {
+	totalReferrals: number
+	totalReferrers: number
+	leaderboard: AdminReferralLeaderboardEntry[]
+}
+
+/** Referral totals and the top referrers. */
+export function useAdminReferrals() {
+	return useQuery({
+		queryKey: ["admin", "referrals"],
+		queryFn: () =>
+			Axios.get<{ data: AdminReferralsSummary }>("api/admin/referrals").then(
+				(res) => res.data.data
+			),
+	})
+}
+
+/** Every referral, newest first, searchable by either side's name or email. */
+export function useAdminRecentReferrals(
+	page: number,
+	perPage: number,
+	search: { referrer: string; referred: string }
+) {
+	return useQuery({
+		queryKey: ["admin", "referrals", "recent", page, perPage, search],
+		queryFn: () =>
+			Axios.get<Paginated<AdminReferral>>("api/admin/referrals/recent", {
+				params: {
+					referrer: search.referrer || undefined,
+					referred: search.referred || undefined,
+					page,
+					per_page: perPage,
+				},
 			}).then((res) => res.data),
 		placeholderData: keepPreviousData,
 	})

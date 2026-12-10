@@ -346,7 +346,7 @@ export function MailboxSection({ state }: { state: JobSearchState }) {
 			<Heading
 				variant="small"
 				title="Your job search address"
-				description="Applications are sent from this address, and employers' replies arrive in your inbox here. Use it to sign up for job alerts too."
+				description="Applications are sent from this address, and employers' replies arrive in your inbox here."
 			/>
 
 			{!hasCv ? (

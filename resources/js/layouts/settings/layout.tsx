@@ -10,6 +10,7 @@ import { edit as editJobSearch } from '@/routes/job-search';
 import { edit as editMailAccounts } from '@/routes/mail-accounts';
 import { edit as editNotifications } from '@/routes/notification-settings';
 import { edit } from '@/routes/profile';
+import { edit as editReferrals } from '@/routes/referrals';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
 
@@ -42,6 +43,11 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Appearance',
         href: editAppearance(),
+        icon: null,
+    },
+    {
+        title: 'Referrals',
+        href: editReferrals(),
         icon: null,
     },
 ];

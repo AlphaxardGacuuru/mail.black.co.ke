@@ -1,4 +1,4 @@
-import { Trash2, X } from "lucide-react"
+import { Check, Trash2, X } from "lucide-react"
 import { useState } from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import Heading from "@/components/heading"
@@ -7,6 +7,15 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DataTable } from "@/components/ui/data-table"
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
@@ -14,9 +23,11 @@ import { AvatarVerifiedBadge } from "@/components/verified-badge"
 import { useApp } from "@/contexts/AppContext"
 import { Head } from "@/lib/spa"
 import toast from "@/lib/toast"
+import { cn } from "@/lib/utils"
 import {
 	type AdminUser,
 	useAdminUsers,
+	useAttachReferrer,
 	useDeleteUser,
 	useRemoveMailbox,
 	useToggleUserVerified,
@@ -26,6 +37,127 @@ import type { MailgunAccount } from "@/types"
 
 function initials(name?: string | null): string {
 	return (name?.trim() || "?").slice(0, 2).toUpperCase()
+}
+
+/**
+ * "Referred by" cell: the referrer's name, or, for someone who signed up
+ * without a referral link, a dialog to search for and credit a referrer.
+ * A referral can't be changed once set (same as the signup flow).
+ */
+function ReferredByCell({ user }: { user: AdminUser }) {
+	const [open, setOpen] = useState(false)
+	const [search, setSearch] = useState("")
+	const [referrer, setReferrer] = useState<AdminUser | null>(null)
+	const { data, isFetching } = useAdminUsers(search, 1, 8, open)
+	const attachReferrer = useAttachReferrer()
+
+	if (user.referredBy) {
+		return <span>{user.referredBy.name}</span>
+	}
+
+	const candidates = (data?.data ?? []).filter(
+		(candidate) => candidate.id !== user.id
+	)
+
+	function handleOpenChange(nextOpen: boolean) {
+		setOpen(nextOpen)
+
+		if (!nextOpen) {
+			setSearch("")
+			setReferrer(null)
+		}
+	}
+
+	function handleSave() {
+		if (!referrer) {
+			return
+		}
+
+		attachReferrer.mutate(
+			{ userId: user.id, referrerId: referrer.id },
+			{
+				onSuccess: () => {
+					toast.success("Referrer Set", {
+						description: `${user.name} is credited to ${referrer.name}.`,
+					})
+					handleOpenChange(false)
+				},
+				onError: (error) =>
+					toast.error(errorMessage(error, "Couldn't set the referrer")),
+			}
+		)
+	}
+
+	return (
+		<Dialog
+			open={open}
+			onOpenChange={handleOpenChange}>
+			<DialogTrigger asChild>
+				<Button
+					variant="outline"
+					size="sm">
+					Set referrer
+				</Button>
+			</DialogTrigger>
+			<DialogContent>
+				<DialogTitle>Who referred {user.name}?</DialogTitle>
+				<DialogDescription>
+					Use this for someone who signed up without a referral link. Once set,
+					the referral counts for the referrer and can't be changed here.
+				</DialogDescription>
+
+				{/* Referrer Search Start */}
+				<Input
+					label="Search by name"
+					value={search}
+					onChange={(event) => setSearch(event.target.value)}
+					autoFocus
+				/>
+				{/* Referrer Search End */}
+
+				<div className="max-h-64 space-y-1 overflow-y-auto">
+					{candidates.length === 0 ? (
+						<p className="py-4 text-center text-sm text-muted-foreground">
+							{isFetching ? "Searching…" : "No users found"}
+						</p>
+					) : (
+						candidates.map((candidate) => (
+							<button
+								key={candidate.id}
+								type="button"
+								onClick={() => setReferrer(candidate)}
+								className={cn(
+									"flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent",
+									referrer?.id === candidate.id && "bg-accent"
+								)}>
+								<span className="min-w-0 flex-1 truncate">
+									<span className="font-medium">{candidate.name}</span>{" "}
+									<span className="text-muted-foreground">
+										{candidate.email}
+									</span>
+								</span>
+								{referrer?.id === candidate.id && (
+									<Check className="size-4 shrink-0" />
+								)}
+							</button>
+						))
+					)}
+				</div>
+
+				<DialogFooter className="gap-2">
+					<DialogClose asChild>
+						<Button variant="secondary">Cancel</Button>
+					</DialogClose>
+					<Button
+						disabled={!referrer || attachReferrer.isPending}
+						onClick={handleSave}>
+						{attachReferrer.isPending && <Spinner className="size-3.5" />}
+						Save
+					</Button>
+				</DialogFooter>
+			</DialogContent>
+		</Dialog>
+	)
 }
 
 export default function AdminUsers() {
@@ -151,6 +283,19 @@ export default function AdminUsers() {
 			header: "Gender",
 			cell: ({ row }) => (
 				<span className="capitalize">{row.original.gender}</span>
+			),
+		},
+		{
+			id: "referredBy",
+			header: "Referred by",
+			enableSorting: false,
+			cell: ({ row }) => <ReferredByCell user={row.original} />,
+		},
+		{
+			accessorKey: "referralsCount",
+			header: "Referrals",
+			cell: ({ row }) => (
+				<span className="tabular-nums">{row.original.referralsCount}</span>
 			),
 		},
 		{

@@ -408,9 +408,6 @@ class JobSearchController extends Controller
 
         return [
             'profile' => $profile ? JobSeekerProfileResource::make($profile)->resolve() : null,
-            // The address to sign up for other sites' job alerts with.
-            'alertAddress' => $profile?->sendingAccount()?->mailbox_address
-                ?? $user->activeMailgunAccount?->mailbox_address,
             // Without a mailbox, the user picks an address on this domain.
             'needsMailbox' => ! $user->mailgunAccounts()->exists(),
             'mailboxDomain' => config('services.mailgun.domain'),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Events\UserCreatedEvent;
 use App\Http\Controllers\Controller;
+use App\Models\Referral;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,7 @@ class RegisteredUserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'ref' => 'nullable|string|max:255',
         ]);
 
         $user = new User;
@@ -37,6 +39,8 @@ class RegisteredUserController extends Controller
             'invoiceReminderNotification' => true,
         ];
         $user->save();
+
+        Referral::record($request->input('ref'), $user);
 
         $token = $user
             ->createToken($request->device_name)
