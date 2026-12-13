@@ -12,8 +12,10 @@ use App\Models\JobApplication;
 use App\Services\Jobs\ApplicationForms\ApplicationFormService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Applying on the employer's own form, for matches without an apply email:
@@ -96,6 +98,92 @@ class JobApplicationFormController extends Controller
 
         return response()->json([
             'message' => 'Submitting Application',
+            'data' => JobApplicationResource::make($application->load('posting.board')),
+        ]);
+    }
+
+    /**
+     * The form as the browser extension read it on the user's screen. The
+     * answers are suggested straight away, since the user is waiting in
+     * front of the form.
+     */
+    public function read(Request $request, string $id): JsonResponse
+    {
+        $application = $this->application($request, $id);
+
+        if (in_array($application->form_status, [ApplicationFormStatus::PREPARING, ApplicationFormStatus::SUBMITTING], true)) {
+            throw ValidationException::withMessages(['form' => ['This form is already being worked on.']]);
+        }
+
+        if (! $request->user()->jobSeekerProfile?->cv_path) {
+            throw ValidationException::withMessages(['form' => ['Upload your CV in Settings first.']]);
+        }
+
+        $validated = $request->validate([
+            'url' => 'required|url:http,https|max:2000',
+            'fields' => 'required|array|min:1|max:200',
+            'fields.*.key' => 'required|string|max:120|distinct',
+            'fields.*.type' => 'required|string|alpha_dash|max:30',
+            'fields.*.label' => 'nullable|string|max:1000',
+            'fields.*.required' => 'boolean',
+            'fields.*.options' => 'array|max:300',
+            'fields.*.options.*' => 'nullable|string|max:500',
+            'fields.*.group' => 'nullable|string|max:500',
+            'fields.*.accept' => 'nullable|string|max:200',
+            'fields.*.maxLength' => 'nullable|integer|min:1',
+        ]);
+
+        $this->applicationFormService->prepareFromExtension(
+            $application,
+            $validated['url'],
+            collect($validated['fields'])
+                // Passwords belong to a sign-in, never to the application.
+                ->reject(fn (array $field) => $field['type'] === 'password')
+                ->map(fn (array $field) => [
+                    'key' => $field['key'],
+                    'type' => $field['type'],
+                    'label' => (string) ($field['label'] ?? ''),
+                    'required' => (bool) ($field['required'] ?? false),
+                    'options' => collect($field['options'] ?? [])
+                        ->map(fn (?string $option) => (string) $option)
+                        ->all(),
+                    'group' => $field['group'] ?? null,
+                    'accept' => $field['accept'] ?? null,
+                    'maxLength' => $field['maxLength'] ?? null,
+                ])
+                ->values()
+                ->all(),
+        );
+
+        return response()->json([
+            'message' => 'Form Read',
+            'data' => JobApplicationResource::make($application->load('posting.board')),
+        ]);
+    }
+
+    /**
+     * The CV the browser extension uploads to the form.
+     */
+    public function cv(Request $request, string $id): StreamedResponse
+    {
+        $cv = $this->applicationFormService->cv($this->application($request, $id));
+
+        abort_unless($cv && Storage::disk('local')->exists($cv['path']), 404, 'Upload your CV in Settings first.');
+
+        return Storage::disk('local')->download($cv['path'], $cv['name']);
+    }
+
+    /**
+     * The user submitted the form on the site, with the browser extension.
+     */
+    public function submitted(Request $request, string $id): JsonResponse
+    {
+        $application = $this->application($request, $id);
+
+        $this->applicationFormService->markSubmitted($application);
+
+        return response()->json([
+            'message' => 'Marked As Applied',
             'data' => JobApplicationResource::make($application->load('posting.board')),
         ]);
     }

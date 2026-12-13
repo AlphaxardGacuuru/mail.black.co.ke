@@ -39,6 +39,9 @@ class ApplicationFormService
     // The CV is the only upload the app can give a form.
     public const FILE_CV = 'cv';
 
+    // Forms read by the browser extension, in the user's own browser.
+    public const ADAPTER_EXTENSION = 'extension';
+
     protected const BLOCKERS = [
         'sign_in' => 'This site asks you to sign in before applying, so apply on the site.',
         'bot_wall' => 'This site turns away automated browsers, so apply on the site.',
@@ -81,13 +84,59 @@ class ApplicationFormService
             return;
         }
 
+        $this->ready($application, $profile, $result['url'], $result['fields'], $result['adapter'] ?? null, $result['captcha'] ?? null);
+    }
+
+    /**
+     * The form as the browser extension read it in the user's own browser,
+     * where sign-ins, bot walls and CAPTCHAs are theirs to get past.
+     *
+     * @param  array<int, array<string, mixed>>  $fields
+     */
+    public function prepareFromExtension(JobApplication $application, string $url, array $fields): void
+    {
+        $this->ready($application, $application->user->jobSeekerProfile, $url, $fields, self::ADAPTER_EXTENSION);
+    }
+
+    /**
+     * The user submitted the form: here, or on the site with the extension.
+     */
+    public function markSubmitted(JobApplication $application): void
+    {
+        $application->update([
+            'status' => JobApplicationStatus::APPLIED,
+            'applied_at' => now(),
+            'form_status' => ApplicationFormStatus::SUBMITTED,
+            'form_error' => null,
+            'form_submitted_at' => now(),
+        ]);
+    }
+
+    /**
+     * The CV to upload to the form, with the file name to give it.
+     *
+     * @return array{path: string, name: string}|null
+     */
+    public function cv(JobApplication $application): ?array
+    {
+        $profile = $application->user->jobSeekerProfile;
+        $cv = $profile ? $application->cvToSend($profile) : null;
+
+        return $cv ? ['path' => $cv['path'], 'name' => $this->cvFileName($cv['name'])] : null;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $fields
+     */
+    protected function ready(JobApplication $application, JobSeekerProfile $profile, string $url, array $fields, ?string $adapter, ?string $captcha = null): void
+    {
         $application->update([
             'form_status' => ApplicationFormStatus::READY,
             'form' => [
-                'url' => $result['url'],
-                'adapter' => $result['adapter'] ?? null,
-                'captcha' => $result['captcha'] ?? null,
-                'fields' => $this->suggestAnswers($application, $profile, $result['fields']),
+                'url' => $url,
+                'adapter' => $adapter,
+                'captcha' => $captcha,
+                'fields' => $this->suggestAnswers($application, $profile, $fields),
             ],
             'form_error' => null,
             'form_prepared_at' => now(),
@@ -170,13 +219,7 @@ class ApplicationFormService
             return;
         }
 
-        $application->update([
-            'status' => JobApplicationStatus::APPLIED,
-            'applied_at' => now(),
-            'form_status' => ApplicationFormStatus::SUBMITTED,
-            'form_error' => null,
-            'form_submitted_at' => now(),
-        ]);
+        $this->markSubmitted($application);
     }
 
     /**
@@ -455,11 +498,7 @@ class ApplicationFormService
             return [];
         }
 
-        $name = Str::of($cv['name'])
-            ->basename()
-            ->replaceMatches('/[^\w.\- ]+/u', '')
-            ->whenEmpty(fn () => Str::of('CV.pdf'))
-            ->toString();
+        $name = $this->cvFileName($cv['name']);
         $path = "{$this->directory($application)}/upload/{$name}";
 
         Storage::disk('local')->delete($path);
@@ -488,6 +527,15 @@ class ApplicationFormService
             'form_status' => $status,
             'form_error' => $message,
         ]);
+    }
+
+    protected function cvFileName(string $name): string
+    {
+        return Str::of($name)
+            ->basename()
+            ->replaceMatches('/[^\w.\- ]+/u', '')
+            ->whenEmpty(fn () => Str::of('CV.pdf'))
+            ->toString();
     }
 
     protected function directory(JobApplication $application): string

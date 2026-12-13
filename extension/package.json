@@ -1,0 +1,26 @@
+{
+	"name": "black-mail-extension",
+	"description": "Fills in job application forms with your answers from Black Mail.",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"scripts": {
+		"dev": "wxt",
+		"build": "wxt build",
+		"build:local": "wxt build --mode development",
+		"zip": "wxt zip",
+		"compile": "tsc --noEmit",
+		"postinstall": "wxt prepare"
+	},
+	"dependencies": {
+		"react": "^19.2.0",
+		"react-dom": "^19.2.0"
+	},
+	"devDependencies": {
+		"@types/react": "^19.2.0",
+		"@types/react-dom": "^19.2.0",
+		"@wxt-dev/module-react": "^1.2.2",
+		"typescript": "^5.7.2",
+		"wxt": "^0.21.5"
+	}
+}

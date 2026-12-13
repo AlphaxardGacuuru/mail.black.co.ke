@@ -8,9 +8,10 @@
  */
 
 /**
- * Runs inside the page, so it can only use what's defined within it.
+ * Runs inside the page, so it can only use what's defined within it. The
+ * browser extension (extension/) runs it in the user's own browser too.
  */
-function collect() {
+export function collect() {
 	const SKIPPED_TYPES = ["hidden", "submit", "button", "search", "image", "reset"]
 	const clean = (value) => (value || "").replace(/\s+/g, " ").trim()
 	const text = (element) => clean(element?.innerText ?? element?.textContent)

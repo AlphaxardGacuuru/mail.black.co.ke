@@ -1,0 +1,238 @@
+:root {
+	--bg: #ffffff;
+	--fg: #0a0a0a;
+	--muted: #6b6b6b;
+	--border: #e4e4e4;
+	--surface: #f6f6f6;
+	--primary: #0a0a0a;
+	--primary-fg: #ffffff;
+	--good: #0f7a43;
+	--good-bg: #e7f6ee;
+	--warn: #8a5300;
+	--warn-bg: #fdf3e2;
+	--bad: #b42318;
+	--bad-bg: #fdecea;
+
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #111111;
+		--fg: #f2f2f2;
+		--muted: #a0a0a0;
+		--border: #2c2c2c;
+		--surface: #1b1b1b;
+		--primary: #f2f2f2;
+		--primary-fg: #111111;
+		--good: #6fd69d;
+		--good-bg: #12301f;
+		--warn: #f2c27b;
+		--warn-bg: #33260f;
+		--bad: #ff9b91;
+		--bad-bg: #3a1714;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--fg);
+	font:
+		14px/1.45 system-ui,
+		-apple-system,
+		"Segoe UI",
+		sans-serif;
+}
+
+main {
+	padding: 16px;
+}
+
+h1 {
+	margin: 0;
+	font-size: 18px;
+}
+
+h2 {
+	margin: 0;
+	font-size: 14px;
+}
+
+p {
+	margin: 0;
+}
+
+.stack,
+.step,
+.fields {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.step {
+	gap: 8px;
+	padding-top: 12px;
+	border-top: 1px solid var(--border);
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.muted,
+.note {
+	color: var(--muted);
+}
+
+.note {
+	font-size: 12px;
+}
+
+button {
+	padding: 8px 12px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: var(--bg);
+	color: var(--fg);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+button.primary {
+	border-color: var(--primary);
+	background: var(--primary);
+	color: var(--primary-fg);
+}
+
+button.link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--muted);
+	font-weight: 400;
+}
+
+button.back {
+	align-self: flex-start;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+label {
+	font-weight: 500;
+}
+
+input,
+select,
+textarea {
+	width: 100%;
+	padding: 6px 8px;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	background: var(--bg);
+	color: var(--fg);
+	font: inherit;
+}
+
+textarea {
+	resize: vertical;
+}
+
+.effort {
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--muted);
+	font-size: 11px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.effort-check {
+	background: var(--warn-bg);
+	color: var(--warn);
+}
+
+.effort-needs_you {
+	background: var(--bad-bg);
+	color: var(--bad);
+}
+
+.effort-filled {
+	background: var(--good-bg);
+	color: var(--good);
+}
+
+.notice,
+.warning,
+.error {
+	padding: 8px 10px;
+	border-radius: 8px;
+}
+
+.notice {
+	background: var(--good-bg);
+	color: var(--good);
+}
+
+.warning {
+	background: var(--warn-bg);
+	color: var(--warn);
+}
+
+.warning ul {
+	margin: 4px 0 0;
+	padding-left: 18px;
+}
+
+.error {
+	background: var(--bad-bg);
+	color: var(--bad);
+}
+
+.jobs {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.jobs button {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100%;
+	text-align: left;
+	font-weight: 400;
+}
+
+.badge {
+	align-self: flex-start;
+	margin-top: 4px;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: var(--good-bg);
+	color: var(--good);
+	font-size: 11px;
+}

@@ -27,6 +27,7 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StoryController;
+use App\Http\Controllers\Settings\BrowserExtensionController;
 use App\Http\Controllers\Settings\NotificationPreferenceController;
 use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\UserController;
@@ -156,6 +157,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('job-applications/{id}/form', [JobApplicationFormController::class, 'prepare'])->middleware('throttle:10,1');
     Route::patch('job-applications/{id}/form', [JobApplicationFormController::class, 'update']);
     Route::post('job-applications/{id}/form/submit', [JobApplicationFormController::class, 'submit'])->middleware('throttle:10,1');
+
+    // The browser extension, applying in the user's own browser
+    Route::post('job-applications/{id}/form/read', [JobApplicationFormController::class, 'read'])->middleware('throttle:10,1');
+    Route::get('job-applications/{id}/form/cv', [JobApplicationFormController::class, 'cv'])->middleware('throttle:20,1');
+    Route::post('job-applications/{id}/form/submitted', [JobApplicationFormController::class, 'submitted']);
+    Route::get('browser-extension', [BrowserExtensionController::class, 'show']);
+    Route::post('browser-extension', [BrowserExtensionController::class, 'store'])->middleware('throttle:10,1');
+    Route::delete('browser-extension', [BrowserExtensionController::class, 'destroy']);
 
 });
 

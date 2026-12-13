@@ -12,7 +12,7 @@ const APPLY_BUTTON = /^[\s\W]*(apply|apply now|apply (for|to) (this )?(job|posit
 
 const SUBMIT_BUTTON = /^\s*(submit|submit (my |your )?application|send (my |your )?application|apply|apply now|send|finish|complete)\s*$/i
 
-const CONFIRMATION = /thank(s| you)|application (has been |was )?(received|submitted|sent)|successfully (applied|submitted)|we('| ha)ve received your|application complete/i
+export const CONFIRMATION = /thank(s| you)|application (has been |was )?(received|submitted|sent)|successfully (applied|submitted)|we('| ha)ve received your|application complete/i
 
 export const generic = {
 	name: "generic",

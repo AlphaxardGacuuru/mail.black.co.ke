@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { edit as editBrowserExtension } from '@/routes/browser-extension';
 import { edit as editJobSearch } from '@/routes/job-search';
 import { edit as editMailAccounts } from '@/routes/mail-accounts';
 import { edit as editNotifications } from '@/routes/notification-settings';
@@ -28,6 +29,11 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Job search',
         href: editJobSearch(),
+        icon: null,
+    },
+    {
+        title: 'Browser extension',
+        href: editBrowserExtension(),
         icon: null,
     },
     {
