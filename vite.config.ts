@@ -32,6 +32,12 @@ export default defineConfig(({ mode }) => {
 				filename: "sw.ts",
 				registerType: "autoUpdate",
 				manifest: false,
+				injectManifest: {
+					// Every page is in the one app bundle (app.tsx loads them
+					// eagerly), which has outgrown the default 2 MiB; files over
+					// the limit fail the build instead of being cached offline.
+					maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+				},
 				devOptions: {
 					enabled: false,
 				},
