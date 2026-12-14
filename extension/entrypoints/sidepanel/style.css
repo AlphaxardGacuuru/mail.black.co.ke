@@ -4,8 +4,12 @@
 	--muted: #6b6b6b;
 	--border: #e4e4e4;
 	--surface: #f6f6f6;
-	--primary: #0a0a0a;
-	--primary-fg: #ffffff;
+	/* Black Mail's own button colours (resources/css/app.css). */
+	--primary: oklch(0.924 0.113 174);
+	--primary-fg: oklch(0.205 0 0);
+	--secondary: oklch(0.288 0.051 214);
+	--secondary-fg: oklch(0.985 0 0);
+	--ring: oklch(0.87 0 0);
 	--good: #0f7a43;
 	--good-bg: #e7f6ee;
 	--warn: #8a5300;
@@ -23,8 +27,7 @@
 		--muted: #a0a0a0;
 		--border: #2c2c2c;
 		--surface: #1b1b1b;
-		--primary: #f2f2f2;
-		--primary-fg: #111111;
+		--ring: oklch(0.439 0 0);
 		--good: #6fd69d;
 		--good-bg: #12301f;
 		--warn: #f2c27b;
@@ -96,34 +99,90 @@ p {
 	font-size: 12px;
 }
 
+/* Buttons look like the app's (resources/js/components/ui/button.tsx). */
 button {
-	padding: 8px 12px;
-	border: 1px solid var(--border);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 36px;
+	padding: 0 16px;
+	border: 1px solid transparent;
 	border-radius: 8px;
-	background: var(--bg);
+	background: none;
 	color: var(--fg);
 	font: inherit;
+	font-size: 14px;
 	font-weight: 500;
+	white-space: nowrap;
+	text-transform: capitalize;
 	cursor: pointer;
+	transition:
+		background-color 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+
+button:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 
 button:disabled {
 	opacity: 0.5;
-	cursor: default;
+	pointer-events: none;
+}
+
+button svg {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
 }
 
 button.primary {
-	border-color: var(--primary);
 	background: var(--primary);
 	color: var(--primary-fg);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
 }
 
+button.primary:hover {
+	background: color-mix(in oklch, var(--primary) 90%, transparent);
+}
+
+button.secondary {
+	background: var(--secondary);
+	color: var(--secondary-fg);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+button.secondary:hover {
+	background: color-mix(in oklch, var(--secondary) 80%, transparent);
+}
+
+button.outline {
+	border-color: var(--primary);
+	color: var(--primary);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+button.outline:hover {
+	background: var(--primary);
+	color: white;
+}
+
+/* Like the app's "muted" links. */
 button.link {
+	height: auto;
 	padding: 0;
-	border: 0;
-	background: none;
 	color: var(--muted);
 	font-weight: 400;
+	text-transform: none;
+	text-underline-offset: 4px;
+}
+
+button.link:hover {
+	color: var(--fg);
+	text-decoration: underline;
 }
 
 button.back {
@@ -218,13 +277,24 @@ textarea {
 	list-style: none;
 }
 
+/* Each job is a card, not a button. */
 .jobs button {
 	display: flex;
 	flex-direction: column;
+	align-items: flex-start;
 	gap: 2px;
 	width: 100%;
+	height: auto;
+	padding: 10px 12px;
+	border-color: var(--border);
 	text-align: left;
 	font-weight: 400;
+	white-space: normal;
+	text-transform: none;
+}
+
+.jobs button:hover {
+	border-color: var(--primary);
 }
 
 .badge {
@@ -235,4 +305,39 @@ textarea {
 	background: var(--good-bg);
 	color: var(--good);
 	font-size: 11px;
+}
+
+button.refresh {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.spinner {
+	width: 12px;
+	height: 12px;
+	border: 2px solid var(--border);
+	border-top-color: var(--fg);
+	border-radius: 50%;
+	animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.spinner.large {
+	width: 24px;
+	height: 24px;
+	border-width: 3px;
+}
+
+.loading {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 48px 0;
 }

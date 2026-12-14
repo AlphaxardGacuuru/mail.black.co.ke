@@ -53,9 +53,19 @@ const GUEST_ONLY = new Set([
 
 const PUBLIC = new Set(["welcome", "auth/socialite-callback"])
 
+// Pages guests can open too: the ones listed above, plus any page that
+// exports `isPublic = true` (the terms and privacy policy).
 const pages = import.meta.glob<{
 	default: ComponentType<Record<string, unknown>>
+	isPublic?: boolean
 }>("./pages/**/*.tsx", { eager: true })
+
+function isPublicPage(componentName: string): boolean {
+	return (
+		PUBLIC.has(componentName) ||
+		pages[`./pages/${componentName}.tsx`]?.isPublic === true
+	)
+}
 
 const discoveredRoutes: RegisteredPageRoute[] = discoverPageRoutes(
 	Object.keys(pages),
@@ -130,7 +140,7 @@ const tanstackRoutes = discoveredRoutes.map((discoveredRoute) => {
 		component,
 		beforeLoad: GUEST_ONLY.has(discoveredRoute.componentName)
 			? requireGuest
-			: PUBLIC.has(discoveredRoute.componentName)
+			: isPublicPage(discoveredRoute.componentName)
 				? undefined
 				: async (ctx) => {
 						await requireAuth()
@@ -173,6 +183,11 @@ function applyLayout(
 	switch (true) {
 		case componentName === "welcome":
 			return element
+		// Public pages are shown to guests too, so they skip the app's
+		// sidebar, which needs a signed in user.
+		case isPublicPage(componentName) &&
+			!componentName.startsWith("auth/"):
+			return <div className="min-h-screen px-4 py-6 sm:py-10">{element}</div>
 		case componentName.startsWith("auth/"):
 			return <AuthLayout {...layoutProps}>{element}</AuthLayout>
 		case componentName.startsWith("settings/"):

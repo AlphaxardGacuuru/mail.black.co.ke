@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router"
 import axios from "@/lib/axios"
 import InputError from "@/components/input-error"
 import PasswordInput from "@/components/password-input"
+import TermsConsent from "@/components/legal/terms-consent"
 import { Link } from "@/components/ui/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -40,9 +41,20 @@ export default function Register({
 	const [googleLoading, setGoogleLoading] = useState(false)
 	const [processing, setProcessing] = useState(false)
 	const [errors, setErrors] = useState<Record<string, string>>({})
+	const [termsAccepted, setTermsAccepted] = useState(false)
+
+	const termsError =
+		"Please accept the Terms of Service and Privacy Policy to continue."
 
 	function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault()
+
+		if (!termsAccepted) {
+			setErrors({ terms: termsError })
+
+			return
+		}
+
 		setProcessing(true)
 		setErrors({})
 
@@ -59,6 +71,7 @@ export default function Register({
 					password_confirmation: passwordConfirmation,
 					device_name: "web",
 					ref: storedReferralCode(),
+					terms: termsAccepted,
 				},
 			})
 			.then((response) => {
@@ -126,6 +139,16 @@ export default function Register({
 									onClick={(event) => {
 										if (googleLoading || processing) {
 											event.preventDefault()
+
+											return
+										}
+
+										// Signing up with Google needs the terms
+										// accepted first, like the form below.
+										if (!termsAccepted) {
+											event.preventDefault()
+											setErrors({ terms: termsError })
+											toast.error(termsError)
 
 											return
 										}
@@ -241,6 +264,17 @@ export default function Register({
 						/>
 						<InputError message={errors.password_confirmation} />
 					</div>
+
+					{/* Terms Start */}
+					<TermsConsent
+						checked={termsAccepted}
+						onCheckedChange={(checked) => {
+							setTermsAccepted(checked)
+							setErrors((current) => ({ ...current, terms: "" }))
+						}}
+						error={errors.terms}
+					/>
+					{/* Terms End */}
 
 					<Button
 						type="submit"

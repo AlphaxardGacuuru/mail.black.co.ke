@@ -60,6 +60,7 @@ class User extends Authenticatable implements CanResetPassword, MustVerifyEmail
         'email_verified_at' => 'datetime',
         'last_seen_at' => 'datetime',
         'last_active_at' => 'datetime',
+        'terms_accepted_at' => 'datetime',
         'verified' => 'boolean',
         'updated_at' => 'datetime:d M Y',
         'created_at' => 'datetime:d M Y',

@@ -88,6 +88,8 @@ class AuthenticatedSessionController extends Controller
             $dbUser->avatar = $avatarUrl;
             $dbUser->email_verified_at = now();
             $dbUser->password = Str::random(40);
+            // Signing up with Google means agreeing to the terms shown next to the button.
+            $dbUser->terms_accepted_at = now();
             $dbUser->save();
 
             Referral::record($request->cookie('referral_ref'), $dbUser);

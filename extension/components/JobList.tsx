@@ -11,12 +11,15 @@ export default function JobList({
 }) {
 	const [jobs, setJobs] = useState<JobApplication[] | null>(null)
 	const [error, setError] = useState<string | null>(null)
+	const [loading, setLoading] = useState(false)
 
 	const load = () => {
 		setError(null)
+		setLoading(true)
 		applyYourselfJobs()
 			.then(setJobs)
 			.catch((failure: Error) => setError(failure.message))
+			.finally(() => setLoading(false))
 	}
 
 	useEffect(load, [])
@@ -26,16 +29,33 @@ export default function JobList({
 			<header className="row">
 				<h1>Apply yourself</h1>
 				<button
-					className="link"
+					className="link refresh"
+					disabled={loading}
 					onClick={load}>
-					Refresh
+					{loading && (
+						<span
+							className="spinner"
+							aria-hidden="true"
+						/>
+					)}
+					{loading ? "Refreshing…" : "Refresh"}
 				</button>
 			</header>
 
 			{notice && <p className="notice">{notice}</p>}
 			{error && <p className="error">{error}</p>}
 
-			{jobs === null && !error && <p className="muted">Loading…</p>}
+			{jobs === null && !error && (
+				<div
+					className="loading"
+					role="status">
+					<span
+						className="spinner large"
+						aria-hidden="true"
+					/>
+					<span className="muted">Loading your jobs…</span>
+				</div>
+			)}
 
 			{jobs?.length === 0 && (
 				<p className="muted">

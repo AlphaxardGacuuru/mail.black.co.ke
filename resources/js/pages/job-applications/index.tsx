@@ -99,57 +99,72 @@ function DraftEditor({ application }: { application: JobApplication }) {
 			<p className="text-xs text-muted-foreground">
 				Sent to {application.posting.applyEmail} with your CV attached.
 			</p>
-			<div className="flex flex-wrap justify-end gap-2">
-				<Button
-					type="button"
-					variant="secondary"
-					disabled={busy}
-					onClick={() =>
-						skip
-							.mutateAsync(application.id)
-							.then((data) => toast.success(data.message))
-							.catch((error) =>
-								toast.error(
-									errorMessage(error, "Unable to skip this application.")
-								)
-							)
-					}>
-					Skip
-				</Button>
-				{edited && (
+			<div className="flex flex-wrap items-center gap-2">
+				{application.posting.url && (
+					<Link
+						href={application.posting.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						variant="outline"
+						className="normal-case">
+						View on {application.posting.sourceName}
+						<ExternalLink />
+					</Link>
+				)}
+				<div className="ml-auto flex flex-wrap justify-end gap-2">
 					<Button
 						type="button"
 						variant="secondary"
 						disabled={busy}
 						onClick={() =>
-							saveDraft
+							skip
+								.mutateAsync(application.id)
+								.then((data) => toast.success(data.message))
+								.catch((error) =>
+									toast.error(
+										errorMessage(error, "Unable to skip this application.")
+									)
+								)
+						}>
+						Skip
+					</Button>
+					{edited && (
+						<Button
+							type="button"
+							variant="secondary"
+							disabled={busy}
+							onClick={() =>
+								saveDraft
+									.mutateAsync({ id: application.id, subject, coverLetter })
+									.then((data) => toast.success(data.message))
+									.catch((error) =>
+										toast.error(
+											errorMessage(error, "Unable to save the draft.")
+										)
+									)
+							}>
+							Save draft
+						</Button>
+					)}
+					<Button
+						type="button"
+						disabled={busy || !subject.trim() || !coverLetter.trim()}
+						onClick={() =>
+							approve
 								.mutateAsync({ id: application.id, subject, coverLetter })
 								.then((data) => toast.success(data.message))
 								.catch((error) =>
-									toast.error(errorMessage(error, "Unable to save the draft."))
+									toast.error(
+										errorMessage(error, "Unable to approve this application.")
+									)
 								)
 						}>
-						Save draft
+						{approve.isPending && (
+							<LoaderCircle className="size-4 animate-spin" />
+						)}
+						Approve & send
 					</Button>
-				)}
-				<Button
-					type="button"
-					disabled={busy || !subject.trim() || !coverLetter.trim()}
-					onClick={() =>
-						approve
-							.mutateAsync({ id: application.id, subject, coverLetter })
-							.then((data) => toast.success(data.message))
-							.catch((error) =>
-								toast.error(
-									errorMessage(error, "Unable to approve this application.")
-								)
-							)
-					}>
-					{approve.isPending && (
-						<LoaderCircle className="size-4 animate-spin" />
-					)}
-					Approve & send
-				</Button>
+				</div>
 			</div>
 		</div>
 	)
@@ -333,16 +348,19 @@ function ApplicationCard({
 							<ExternalLink />
 						</Link>
 					)}
-					{posting.url && tab !== "manual" && (
-						<a
-							href={posting.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">
-							<ExternalLink className="size-3.5" />
-							View on {posting.sourceName}
-						</a>
-					)}
+					{/* A draft to review shows it next to its buttons. */}
+					{posting.url &&
+						tab !== "manual" &&
+						!(tab === "review" && application.coverLetter) && (
+							<a
+								href={posting.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">
+								<ExternalLink className="size-3.5" />
+								View on {posting.sourceName}
+							</a>
+						)}
 					{application.mailThreadId && (
 						<Link
 							variant="unstyled"

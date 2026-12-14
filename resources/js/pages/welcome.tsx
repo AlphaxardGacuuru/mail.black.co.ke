@@ -25,6 +25,7 @@ import {
 	Wand2,
 } from "lucide-react"
 import { ScrollToTopButton } from "@/components/scroll-to-top-button"
+import LegalLinks from "@/components/legal/legal-links"
 
 type WelcomeProps = {
 	canRegister?: boolean
@@ -159,6 +160,32 @@ const productPillars = [
 			"Picked for the career fields you follow.",
 			"Unread stories flagged so you never miss one.",
 		],
+	},
+]
+
+// Screenshots from a demo account, in public/img/landing, each in a light and
+// a dark version.
+const jobShowcase = [
+	{
+		eyebrow: "Matched for you",
+		title: "Every match arrives with its cover letter written",
+		description:
+			"Each job is scored against your CV, with the reason it fits and a cover letter ready to approve, edit or skip.",
+		image: "jobs-review",
+		width: 1600,
+		height: 1025,
+		alt: "The Jobs page in Black Mail: a Senior Accountant role matched at 92%, with the reason it fits and a drafted cover letter ready to approve and send.",
+	},
+	{
+		eyebrow: "Browser extension",
+		title: "Apply on any company's own site",
+		description:
+			"The extension reads the employer's form in your browser, fills in your answers from Black Mail and attaches your CV. You check it and press Submit.",
+		image: "extension",
+		width: 1600,
+		height: 1033,
+		alt: "An employer's application form filled in by the Black Mail extension, with its side panel marking each answer as filled, to check, or needing you.",
+		comingSoon: true,
 	},
 ]
 
@@ -591,6 +618,57 @@ const Welcome: FC<WelcomeProps> = () => {
 			</section>
 			{/* END: Product Pillars Section */}
 
+			{/* START: Job Showcase Section */}
+			<section
+				data-cursor-label="Jobs, up close"
+				className="relative z-10 mx-auto max-w-7xl space-y-16 px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+				{jobShowcase.map(
+					(
+						{ eyebrow, title, description, image, width, height, alt, comingSoon },
+						index
+					) => (
+						<div
+							key={image}
+							className="grid items-center gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-12">
+							<div className={index % 2 === 1 ? "lg:order-2" : ""}>
+								<p className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.28em] text-primary">
+									{eyebrow}
+									{comingSoon && <ComingSoonBadge />}
+								</p>
+								<h2 className="mt-3 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+									{title}
+								</h2>
+								<p className="mt-4 text-lg leading-8 text-muted-foreground">
+									{description}
+								</p>
+							</div>
+
+							<div className="overflow-hidden rounded-2xl border border-white/40 shadow-2xl shadow-slate-900/10 dark:border-white/10 dark:shadow-black/40">
+								<img
+									src={`/img/landing/${image}-light.webp`}
+									alt={alt}
+									width={width}
+									height={height}
+									loading="lazy"
+									decoding="async"
+									className="block h-auto w-full dark:hidden"
+								/>
+								<img
+									src={`/img/landing/${image}-dark.webp`}
+									alt={alt}
+									width={width}
+									height={height}
+									loading="lazy"
+									decoding="async"
+									className="hidden h-auto w-full dark:block"
+								/>
+							</div>
+						</div>
+					)
+				)}
+			</section>
+			{/* END: Job Showcase Section */}
+
 			{/* START: Platform Walkthrough Section */}
 			<section
 				data-cursor-label="Delivery status walkthrough"
@@ -787,6 +865,10 @@ const Welcome: FC<WelcomeProps> = () => {
 				</Card>
 			</section>
 			{/* END: Closing CTA Section */}
+
+			<footer className="relative z-10 px-4 py-8">
+				<LegalLinks />
+			</footer>
 		</div>
 	)
 }

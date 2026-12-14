@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import ExternalLinkIcon from "@/components/ExternalLinkIcon"
 import { cv, markSubmitted, readForm, saveAnswers } from "@/utils/api"
 import {
 	allowJobSites,
@@ -189,6 +190,7 @@ export default function JobForm({
 					Sign in, or press the site's Apply button, if it asks you to.
 				</p>
 				<button
+					className="outline"
 					disabled={!(application.form?.url ?? application.posting.url)}
 					onClick={() =>
 						browser.tabs.create({
@@ -196,6 +198,7 @@ export default function JobForm({
 						})
 					}>
 					Open the job
+					<ExternalLinkIcon />
 				</button>
 			</section>
 
@@ -206,7 +209,7 @@ export default function JobForm({
 					your answers.
 				</p>
 				<button
-					className={fields.length ? "" : "primary"}
+					className={fields.length ? "secondary" : "primary"}
 					disabled={busy}
 					onClick={read}>
 					{phase === "reading"
@@ -279,7 +282,7 @@ export default function JobForm({
 			)}
 
 			<button
-				className={thanked ? "primary" : ""}
+				className={thanked ? "primary" : "secondary"}
 				disabled={busy}
 				onClick={submitted}>
 				{phase === "submitting" ? "Saving…" : "I've submitted it"}

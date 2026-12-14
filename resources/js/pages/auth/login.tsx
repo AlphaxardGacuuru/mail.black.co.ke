@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import axios from "@/lib/axios"
 import InputError from "@/components/input-error"
+import LegalLinks from "@/components/legal/legal-links"
 import PasswordInput from "@/components/password-input"
 import { Link } from "@/components/ui/link"
 import { Button } from "@/components/ui/button"
@@ -277,6 +278,8 @@ export default function Login({
 						</Link>
 					</div>
 				)}
+
+				<LegalLinks notice="By continuing, you agree to our" />
 			</form>
 
 			{status && (

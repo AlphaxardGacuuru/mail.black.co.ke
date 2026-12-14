@@ -28,12 +28,16 @@ class RegisteredUserController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'ref' => 'nullable|string|max:255',
+            'terms' => 'accepted',
+        ], [
+            'terms.accepted' => 'Please accept the Terms of Service and Privacy Policy to continue.',
         ]);
 
         $user = new User;
         $user->name = $request->name;
         $user->email = $request->email;
         $user->password = Hash::make($request->password);
+        $user->terms_accepted_at = now();
         $user->settings = [
             'invoicesGeneratedNotification' => true,
             'invoiceReminderNotification' => true,
