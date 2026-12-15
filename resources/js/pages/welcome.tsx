@@ -175,6 +175,13 @@ const jobShowcase = [
 		width: 1600,
 		height: 1025,
 		alt: "The Jobs page in Black Mail: a Senior Accountant role matched at 92%, with the reason it fits and a drafted cover letter ready to approve and send.",
+		// Shown in front of the desktop screenshot, in a phone frame.
+		phone: {
+			image: "jobs-phone",
+			width: 600,
+			height: 1299,
+			alt: "The same match on the Black Mail phone app, with the Review, Queued, Sent and Self Apply tabs along the bottom.",
+		},
 	},
 	{
 		eyebrow: "Browser extension",
@@ -624,7 +631,17 @@ const Welcome: FC<WelcomeProps> = () => {
 				className="relative z-10 mx-auto max-w-7xl space-y-16 px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
 				{jobShowcase.map(
 					(
-						{ eyebrow, title, description, image, width, height, alt, comingSoon },
+						{
+							eyebrow,
+							title,
+							description,
+							image,
+							width,
+							height,
+							alt,
+							comingSoon,
+							phone,
+						},
 						index
 					) => (
 						<div
@@ -643,25 +660,52 @@ const Welcome: FC<WelcomeProps> = () => {
 								</p>
 							</div>
 
-							<div className="overflow-hidden rounded-2xl border border-white/40 shadow-2xl shadow-slate-900/10 dark:border-white/10 dark:shadow-black/40">
-								<img
-									src={`/img/landing/${image}-light.webp`}
-									alt={alt}
-									width={width}
-									height={height}
-									loading="lazy"
-									decoding="async"
-									className="block h-auto w-full dark:hidden"
-								/>
-								<img
-									src={`/img/landing/${image}-dark.webp`}
-									alt={alt}
-									width={width}
-									height={height}
-									loading="lazy"
-									decoding="async"
-									className="hidden h-auto w-full dark:block"
-								/>
+							{/* The phone sits over the bottom-right corner; the margins
+							    keep it inside the page on small screens. */}
+							<div className={phone ? "relative mr-4 mb-8 sm:mr-6" : ""}>
+								<div className="overflow-hidden rounded-2xl border border-white/40 shadow-2xl shadow-slate-900/10 dark:border-white/10 dark:shadow-black/40">
+									<img
+										src={`/img/landing/${image}-light.webp`}
+										alt={alt}
+										width={width}
+										height={height}
+										loading="lazy"
+										decoding="async"
+										className="block h-auto w-full dark:hidden"
+									/>
+									<img
+										src={`/img/landing/${image}-dark.webp`}
+										alt={alt}
+										width={width}
+										height={height}
+										loading="lazy"
+										decoding="async"
+										className="hidden h-auto w-full dark:block"
+									/>
+								</div>
+
+								{phone && (
+									<div className="absolute -right-4 -bottom-8 w-[24%] min-w-24 overflow-hidden rounded-[1.25rem] border-[5px] border-slate-900 bg-slate-900 shadow-2xl shadow-slate-900/40 sm:-right-6 sm:rounded-[1.75rem] sm:border-[7px] dark:border-slate-700 dark:shadow-black/60">
+										<img
+											src={`/img/landing/${phone.image}-light.webp`}
+											alt={phone.alt}
+											width={phone.width}
+											height={phone.height}
+											loading="lazy"
+											decoding="async"
+											className="block h-auto w-full dark:hidden"
+										/>
+										<img
+											src={`/img/landing/${phone.image}-dark.webp`}
+											alt={phone.alt}
+											width={phone.width}
+											height={phone.height}
+											loading="lazy"
+											decoding="async"
+											className="hidden h-auto w-full dark:block"
+										/>
+									</div>
+								)}
 							</div>
 						</div>
 					)
