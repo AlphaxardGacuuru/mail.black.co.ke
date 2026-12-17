@@ -9,6 +9,7 @@
 		"build": "wxt build",
 		"build:local": "wxt build --mode development",
 		"zip": "wxt zip",
+		"release": "wxt zip && mkdir -p ../public/downloads && cp .output/black-mail-extension-$npm_package_version-chrome.zip ../public/downloads/black-mail-extension.zip",
 		"compile": "tsc --noEmit",
 		"postinstall": "wxt prepare"
 	},
