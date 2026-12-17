@@ -74,6 +74,7 @@
             width: 72px;
             height: 72px;
             animation: app-loading-spin 1s linear infinite;
+            color: oklch(0.924 0.113 174);
         }
 
         #app:has(> *) ~ #app-loading {
