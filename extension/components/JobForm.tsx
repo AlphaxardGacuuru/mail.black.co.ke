@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react"
+import { Button } from "@app/components/ui/button"
+import { linkVariants } from "@app/components/ui/link-variants"
 import ExternalLinkIcon from "@/components/ExternalLinkIcon"
+import Link from "@/components/Link"
 import { cv, markSubmitted, readForm, saveAnswers } from "@/utils/api"
 import {
 	allowJobSites,
@@ -44,6 +47,7 @@ export default function JobForm({
 	const [thanked, setThanked] = useState(false)
 
 	const fields = application.form?.fields ?? []
+	const jobUrl = application.form?.url ?? application.posting.url
 	const busy = phase === "reading" || phase === "filling" || phase === "submitting"
 	const unanswered = fields.filter(
 		(field) =>
@@ -168,7 +172,11 @@ export default function JobForm({
 	return (
 		<main className="stack">
 			<button
-				className="link back"
+				className={linkVariants({
+					variant: "muted",
+					size: "none",
+					className: "self-start font-normal",
+				})}
 				onClick={onBack}>
 				← All jobs
 			</button>
@@ -189,17 +197,15 @@ export default function JobForm({
 				<p className="muted">
 					Sign in, or press the site's Apply button, if it asks you to.
 				</p>
-				<button
-					className="outline"
-					disabled={!(application.form?.url ?? application.posting.url)}
-					onClick={() =>
-						browser.tabs.create({
-							url: (application.form?.url ?? application.posting.url)!,
-						})
-					}>
-					Open the job
-					<ExternalLinkIcon />
-				</button>
+				{jobUrl && (
+					<Link
+						variant="outline"
+						className="self-start"
+						href={jobUrl}>
+						Open the job
+						<ExternalLinkIcon />
+					</Link>
+				)}
 			</section>
 
 			<section className="step">
@@ -208,8 +214,9 @@ export default function JobForm({
 					With the form showing, Black Mail reads its questions and suggests
 					your answers.
 				</p>
-				<button
-					className={fields.length ? "secondary" : "primary"}
+				<Button
+					variant={fields.length ? "secondary" : "default"}
+					className="self-start"
 					disabled={busy}
 					onClick={read}>
 					{phase === "reading"
@@ -217,7 +224,7 @@ export default function JobForm({
 						: fields.length
 							? "Read it again"
 							: "Read this form"}
-				</button>
+				</Button>
 			</section>
 
 			{fields.length > 0 && (
@@ -246,12 +253,12 @@ export default function JobForm({
 						</p>
 					)}
 
-					<button
-						className="primary"
+					<Button
+						className="self-start"
 						disabled={busy}
 						onClick={fill}>
 						{phase === "filling" ? "Filling in…" : "Fill in the form"}
-					</button>
+					</Button>
 				</section>
 			)}
 
@@ -281,12 +288,13 @@ export default function JobForm({
 				</p>
 			)}
 
-			<button
-				className={thanked ? "primary" : "secondary"}
+			<Button
+				variant={thanked ? "default" : "secondary"}
+				className="self-start"
 				disabled={busy}
 				onClick={submitted}>
 				{phase === "submitting" ? "Saving…" : "I've submitted it"}
-			</button>
+			</Button>
 		</main>
 	)
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { linkVariants } from "@app/components/ui/link-variants"
 import { applyYourselfJobs } from "@/utils/api"
 import type { JobApplication } from "@/utils/types"
 
@@ -29,7 +30,11 @@ export default function JobList({
 			<header className="row">
 				<h1>Apply yourself</h1>
 				<button
-					className="link refresh"
+					className={linkVariants({
+						variant: "muted",
+						size: "none",
+						className: "font-normal",
+					})}
 					disabled={loading}
 					onClick={load}>
 					{loading && (

@@ -1,8 +1,29 @@
+import tailwindcss from "@tailwindcss/vite"
+import { resolve } from "node:path"
 import { defineConfig } from "wxt"
 import { appUrl } from "./utils/app"
 
 export default defineConfig({
 	modules: ["@wxt-dev/module-react"],
+	// The side panel uses the app's own Button and link styles.
+	alias: {
+		"@app": resolve(__dirname, "../resources/js"),
+	},
+	vite: () => ({
+		plugins: [tailwindcss()],
+		// The app's files would otherwise pick these up from the app's
+		// node_modules, giving the panel two copies of React.
+		resolve: {
+			dedupe: [
+				"react",
+				"react-dom",
+				"@radix-ui/react-slot",
+				"class-variance-authority",
+				"clsx",
+				"tailwind-merge",
+			],
+		},
+	}),
 	manifest: ({ mode }) => ({
 		name: "Black Mail Job Applications",
 		description:
