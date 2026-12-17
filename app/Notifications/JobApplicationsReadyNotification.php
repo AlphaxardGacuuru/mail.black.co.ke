@@ -54,7 +54,7 @@ class JobApplicationsReadyNotification extends Notification
 			->openAction('review', 'Review', '/job-applications')
 			->openAction('settings', 'Job Search Settings', '/settings/job-search')
 			->data(['url' => '/job-applications'])
-			->options(['TTL' => 3600]);
+			->options(['TTL' => 86400]);
 	}
 
 	/**

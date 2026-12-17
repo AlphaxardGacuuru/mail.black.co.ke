@@ -57,7 +57,7 @@ class JobsToApplyManuallyNotification extends Notification
 			->body('These employers take applications on their own sites.')
 			->openAction('see', 'See Jobs', '/job-applications/manual')
 			->data(['url' => '/job-applications/manual'])
-			->options(['TTL' => 3600]);
+			->options(['TTL' => 86400]);
 	}
 
 	/**

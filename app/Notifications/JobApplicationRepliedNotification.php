@@ -62,7 +62,7 @@ class JobApplicationRepliedNotification extends Notification implements ShouldQu
 			->openAction('read', 'Read Reply', $this->url())
 			->openAction('applications', 'View Applications', '/job-applications/sent')
 			->data(['url' => $this->url()])
-			->options(['TTL' => 3600]);
+			->options(['TTL' => 86400]);
 	}
 
 	/**
