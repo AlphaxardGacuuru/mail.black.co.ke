@@ -381,8 +381,14 @@ self.addEventListener("install", (event) => {
 // waits on the network. Kept for a month so the app still opens while offline.
 const NAVIGATION_CACHE = "navigation"
 
+// Pages Laravel answers itself, which the app shell has no page for: signing
+// in with Google, email verification links, downloads and the admin tools.
+const SERVER_PAGES =
+	/^\/(api|login\/[^/]+\/(redirect|callback)|verify-email|downloads|storage|horizon|pulse|telescope)(\/|$)/
+
 registerRoute(
-	({ request }) => request.mode === "navigate",
+	({ request, url }) =>
+		request.mode === "navigate" && !SERVER_PAGES.test(url.pathname),
 	new StaleWhileRevalidate({
 		cacheName: NAVIGATION_CACHE,
 		plugins: [
