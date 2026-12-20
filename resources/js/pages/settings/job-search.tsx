@@ -340,7 +340,7 @@ function JobSearchSections({ state }: { state: JobSearchState }) {
 			<Heading
 				variant="small"
 				title="Job search"
-				description="Find jobs that match your CV on Kenyan job boards and employers' careers pages, then apply by email from your mailbox. Replies arrive in your inbox."
+				description="Find jobs that match your CV on job boards and employers' careers pages, then apply by email from your mailbox. Replies arrive in your inbox."
 			/>
 
 			<JobSearchToggle

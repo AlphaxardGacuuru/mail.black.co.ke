@@ -9,7 +9,7 @@
 
 import { CONFIRMATION } from "../../resources/browser/adapters/generic.mjs"
 import { collect } from "../../resources/browser/fields.mjs"
-import type { CvFile } from "./api"
+import type { FormFile } from "./api"
 import type { FormField, ReadField } from "./types"
 
 const JOB_SITES = ["https://*/*", "http://*/*"]
@@ -107,7 +107,7 @@ export async function fillForm(
 	form: FoundForm,
 	fields: FormField[],
 	answers: Record<string, string>,
-	cv: CvFile | null
+	files: Record<string, FormFile>
 ): Promise<string[]> {
 	const target = { tabId: form.tabId, frameIds: [form.frameId] }
 
@@ -126,7 +126,7 @@ export async function fillForm(
 				options,
 			})),
 			answers,
-			cv,
+			files,
 		],
 	})
 
@@ -136,7 +136,7 @@ export async function fillForm(
 async function fillPage(
 	fields: Pick<FormField, "key" | "type" | "label" | "options">[],
 	answers: Record<string, string>,
-	cv: CvFile | null
+	files: Record<string, FormFile>
 ): Promise<string[]> {
 	const TRUE_WORDS = /^(yes|true|on|agree|checked|1|i agree|i accept|accept)$/i
 	const normalise = (value: string) =>
@@ -192,17 +192,19 @@ async function fillPage(
 
 		switch (field.type) {
 			case "file": {
-				if (answer !== "cv" || !cv) {
+				const file = files[answer]
+
+				if (!file) {
 					return
 				}
 
-				const bytes = Uint8Array.from(atob(cv.base64), (char) =>
+				const bytes = Uint8Array.from(atob(file.base64), (char) =>
 					char.charCodeAt(0)
 				)
-				const files = new DataTransfer()
+				const upload = new DataTransfer()
 
-				files.items.add(new File([bytes], cv.name, { type: cv.type }))
-				;(element as HTMLInputElement).files = files.files
+				upload.items.add(new File([bytes], file.name, { type: file.type }))
+				;(element as HTMLInputElement).files = upload.files
 				element.dispatchEvent(new Event("input", { bubbles: true }))
 				element.dispatchEvent(new Event("change", { bubbles: true }))
 

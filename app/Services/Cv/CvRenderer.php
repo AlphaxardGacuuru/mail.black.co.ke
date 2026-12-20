@@ -4,6 +4,7 @@ namespace App\Services\Cv;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\SimpleType\Jc;
@@ -25,6 +26,28 @@ class CvRenderer
         return Pdf::loadView('cv.document', ['cv' => $cv, 'groups' => $this->groups($cv)])
             ->setPaper('a4')
             // Only the letters used, which keeps an attachment small.
+            ->setOption('isFontSubsettingEnabled', true)
+            ->output();
+    }
+
+    /**
+     * A cover letter as a PDF, for forms that ask for one as a file.
+     *
+     * @param  array<int, string>  $contact
+     */
+    public function letterPdf(string $name, array $contact, string $letter): string
+    {
+        return Pdf::loadView('cv.cover-letter', [
+            'name' => $name,
+            'contact' => array_values(array_filter($contact)),
+            'paragraphs' => Str::of($letter)
+                ->replace("\r\n", "\n")
+                ->split('/\n\s*\n/')
+                ->map(fn (string $paragraph) => trim($paragraph))
+                ->filter()
+                ->all(),
+        ])
+            ->setPaper('a4')
             ->setOption('isFontSubsettingEnabled', true)
             ->output();
     }

@@ -31,9 +31,8 @@ export default function JobList({
 				<h1>Apply yourself</h1>
 				<button
 					className={linkVariants({
-						variant: "muted",
-						size: "none",
-						className: "font-normal",
+						variant: "outline",
+						size: "sm",
 					})}
 					disabled={loading}
 					onClick={load}>

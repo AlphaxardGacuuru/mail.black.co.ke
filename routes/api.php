@@ -161,6 +161,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // The browser extension, applying in the user's own browser
     Route::post('job-applications/{id}/form/read', [JobApplicationFormController::class, 'read'])->middleware('throttle:10,1');
     Route::get('job-applications/{id}/form/cv', [JobApplicationFormController::class, 'cv'])->middleware('throttle:20,1');
+    Route::get('job-applications/{id}/form/cover-letter', [JobApplicationFormController::class, 'coverLetter'])->middleware('throttle:20,1');
     Route::post('job-applications/{id}/form/submitted', [JobApplicationFormController::class, 'submitted']);
     Route::get('browser-extension', [BrowserExtensionController::class, 'show']);
     Route::post('browser-extension', [BrowserExtensionController::class, 'store'])->middleware('throttle:10,1');

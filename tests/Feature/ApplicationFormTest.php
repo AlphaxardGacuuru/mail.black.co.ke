@@ -286,6 +286,40 @@ class ApplicationFormTest extends TestCase
         $this->assertNotNull($application->applied_at);
     }
 
+    public function test_the_users_cover_letter_is_uploaded_where_a_form_asks_for_one(): void
+    {
+        $this->user->jobSeekerProfile->update(['cover_letter' => "Dear Hiring Manager,\n\nI'd like to join {company} as an {role}."]);
+        $application = $this->prepared();
+
+        $this->assertSame(['answer' => 'cover_letter', 'effort' => 'filled'], collect($this->field($application, 'file-cover'))->only(['answer', 'effort'])->all());
+
+        $this->actingAs($this->user, 'sanctum')
+            ->get("/api/job-applications/{$application->id}/form/cover-letter")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertDownload('Wanjiku Muhandi Cover Letter.pdf');
+
+        $application->update(['form_status' => ApplicationFormStatus::SUBMITTING]);
+        $this->fakeBrowser(['submitted' => true, 'url' => 'https://acme.bamboohr.com/thanks']);
+
+        (new SubmitApplicationFormJob($application->id))->handle(app(ApplicationFormService::class));
+
+        Process::assertRan(fn (PendingProcess $process) => str_contains($process->input, '"cover_letter":')
+            && str_contains($process->input, 'Wanjiku Muhandi Cover Letter.pdf'));
+    }
+
+    public function test_a_form_asking_for_a_cover_letter_says_where_to_add_one(): void
+    {
+        $application = $this->prepared();
+
+        $this->assertSame('', $this->field($application, 'file-cover')['answer']);
+        $this->assertStringContainsString('Settings', $this->field($application, 'file-cover')['note']);
+
+        $this->actingAs($this->user, 'sanctum')
+            ->get("/api/job-applications/{$application->id}/form/cover-letter")
+            ->assertNotFound();
+    }
+
     public function test_a_rejected_submission_keeps_the_answers_to_try_again(): void
     {
         $application = $this->prepared();

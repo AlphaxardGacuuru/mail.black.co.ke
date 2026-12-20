@@ -18,7 +18,8 @@ use Throwable;
  * Reads any job board from the job_boards table: its listing (an RSS/Atom
  * feed, a sitemap or an HTML page) gives the job links, then each job page
  * is read for its schema.org JobPosting data, myjobmag's layout, or (on
- * boards with neither) by the AI, within a daily allowance.
+ * boards with neither) by the AI, within a daily allowance. Boards read
+ * from their feed alone skip the job pages.
  */
 class JobBoardSource
 {
@@ -219,9 +220,12 @@ class JobBoardSource
                     'title' => Str::limit(trim($entry['title'] ?? ''), 250, ''),
                     'company' => Str::limit(trim($entry['company'] ?? ''), 250, '') ?: null,
                     'industry' => Str::limit(trim($entry['industry'] ?? ''), 250, '') ?: null,
+                    'location' => Str::limit(trim($entry['location'] ?? ''), 250, '') ?: null,
                     'description' => trim($entry['description'] ?? '') ?: null,
                     'url' => $entry['url'],
                     'posted_at' => $entry['posted_at'] ?? null,
+                    // Nothing more to read: the feed was the whole advert.
+                    'details_fetched_at' => $board->reader === JobBoard::READER_FEED ? now() : null,
                 ],
             )->wasRecentlyCreated ? 1 : 0);
     }
@@ -256,20 +260,71 @@ class JobBoardSource
     {
         return collect(iterator_to_array($xml->channel->item, false))
             ->map(function (SimpleXMLElement $item) use ($board) {
-                // myjobmag's titles read "Sales Manager at Acme Ltd".
-                [$title, $company] = $board->reader === JobBoard::READER_MYJOBMAG
-                    ? MyJobMagSource::splitTitle(trim((string) $item->title))
-                    : [trim((string) $item->title), null];
+                $himalayas = $item->children('https://himalayas.app/ns/jobs');
+                $content = (string) $item->children('http://purl.org/rss/1.0/modules/content/')->encoded;
+
+                [$title, $company] = match (true) {
+                    // myjobmag's titles read "Sales Manager at Acme Ltd".
+                    $board->reader === JobBoard::READER_MYJOBMAG => MyJobMagSource::splitTitle(trim((string) $item->title)),
+                    // We Work Remotely's read "Acme : Senior Developer".
+                    isset($item->region) && str_contains((string) $item->title, ':') => array_reverse(array_map('trim', explode(':', (string) $item->title, 2))),
+                    default => [trim((string) $item->title), (string) $himalayas->companyName ?: null],
+                };
 
                 return [
-                    'url' => trim((string) $item->link),
+                    'url' => $this->withoutTracking(trim((string) $item->link)),
                     'title' => $title,
                     'company' => $company,
                     'industry' => trim((string) $item->industry),
-                    'description' => StructuredJobData::text((string) $item->description),
+                    'location' => $this->remoteLocation($item, $himalayas),
+                    // Some feeds keep the whole advert in content:encoded and
+                    // only a teaser in the description.
+                    'description' => StructuredJobData::text(mb_strlen($content) > mb_strlen((string) $item->description)
+                        ? $content
+                        : (string) $item->description),
                     'posted_at' => $this->date((string) $item->pubDate),
                 ];
             });
+    }
+
+    /**
+     * Who may apply to a remote job, from remote boards' feeds: "Remote: USA
+     * Only", "Remote: Canada, United States", "Remote: Anywhere". The
+     * matcher scores jobs closed to the candidate's country low.
+     */
+    protected function remoteLocation(SimpleXMLElement $item, SimpleXMLElement $himalayas): ?string
+    {
+        // We Work Remotely.
+        if (isset($item->region)) {
+            return 'Remote: '.trim((string) $item->region);
+        }
+
+        // Himalayas, where a job with no restriction is open anywhere.
+        if (isset($item->guid) && str_starts_with((string) $item->guid, 'https://himalayas.app/')) {
+            return 'Remote: '.(collect(iterator_to_array($himalayas->locationRestriction, false))
+                ->map(fn (SimpleXMLElement $country) => trim((string) $country))
+                ->filter()
+                ->take(8)
+                ->implode(', ') ?: 'Anywhere');
+        }
+
+        return null;
+    }
+
+    /**
+     * A link without utm_ tracking, so the same job from two feeds is one
+     * posting and job link patterns don't trip over the query.
+     */
+    protected function withoutTracking(string $url): string
+    {
+        $query = collect(explode('&', (string) parse_url($url, PHP_URL_QUERY)))
+            ->reject(fn (string $pair) => $pair === '' || str_starts_with($pair, 'utm_'))
+            ->implode('&');
+
+        return Str::of($url)
+            ->before('?')
+            ->when($query !== '', fn ($link) => $link->append('?'.$query))
+            ->toString();
     }
 
     protected function atomEntries(SimpleXMLElement $xml): Collection

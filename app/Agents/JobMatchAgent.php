@@ -41,6 +41,11 @@ class JobMatchAgent implements Agent, HasStructuredOutput, HasProviderOptions
         - Below 70: a different field, clearly more or less senior than the
           candidate, missing a required qualification, or against their
           preferences (location, excluded companies).
+        - Below 40: a remote job the candidate can't take from where they're
+          based, because it's only open to other countries, regions or time
+          zones ("USA Only", "Remote: Canada, United States", "must live in
+          the EU", "US time zones"). Remote jobs open anywhere, or to the
+          candidate's country or region, are fine.
         - When unsure, score lower. A bad application hurts the candidate.
 
         Give a reason of one short sentence for each. Return one result per

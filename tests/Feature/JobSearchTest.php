@@ -205,6 +205,68 @@ class JobSearchTest extends TestCase
         $this->assertNotNull($posting->details_fetched_at);
     }
 
+    public function test_feed_boards_are_read_from_their_feeds_alone_with_who_may_apply(): void
+    {
+        Http::fake([
+            'weworkremotely.com/remote-jobs.rss' => Http::response(<<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>
+                <item><title>Acme : Senior Laravel Developer</title><region>USA Only</region>
+                <link>https://weworkremotely.com/remote-jobs/acme-senior-laravel-developer?utm_source=rss&amp;utm_medium=feed</link>
+                <pubDate>Thu, 17 Dec 2026 10:00:00 +0000</pubDate><description><![CDATA[<p>Build our Laravel app.</p>]]></description></item>
+                </channel></rss>
+                XML),
+            'himalayas.app/jobs/rss' => Http::response(<<<'XML'
+                <?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:himalayasJobs="https://himalayas.app/ns/jobs"><channel>
+                <item><title><![CDATA[PHP Engineer]]></title><description><![CDATA[Beta builds tools.]]></description>
+                <link>https://himalayas.app/companies/beta/jobs/php-engineer</link><guid isPermaLink="true">https://himalayas.app/companies/beta/jobs/php-engineer</guid>
+                <pubDate>Thu, 17 Dec 2026 10:00:00 GMT</pubDate><himalayasJobs:companyName>Beta</himalayasJobs:companyName>
+                <content:encoded><![CDATA[<p>Beta builds tools. You will write PHP and Laravel every day.</p>]]></content:encoded></item>
+                <item><title><![CDATA[Data Analyst]]></title><description><![CDATA[Gamma counts.]]></description>
+                <link>https://himalayas.app/companies/gamma/jobs/data-analyst</link><guid isPermaLink="true">https://himalayas.app/companies/gamma/jobs/data-analyst</guid>
+                <pubDate>Thu, 17 Dec 2026 10:00:00 GMT</pubDate><himalayasJobs:companyName>Gamma</himalayasJobs:companyName>
+                <himalayasJobs:locationRestriction>Canada</himalayasJobs:locationRestriction>
+                <himalayasJobs:locationRestriction>United States</himalayasJobs:locationRestriction></item>
+                </channel></rss>
+                XML),
+        ]);
+
+        $this->travelTo('2026-12-18 08:00:00');
+        $source = app(JobBoardSource::class);
+
+        collect([
+            ['We Work Remotely', 'weworkremotely.com', 'https://weworkremotely.com/remote-jobs.rss', '#^https://weworkremotely\.com/remote-jobs/[^?/]+$#'],
+            ['Himalayas', 'himalayas.app', 'https://himalayas.app/jobs/rss', '#^https://himalayas\.app/companies/[^/?]+/jobs/[^/?]+$#'],
+        ])->each(fn (array $board) => $source->list($board = JobBoard::create([
+            'name' => $board[0],
+            'host' => $board[1],
+            'listing_url' => $board[2],
+            'link_pattern' => $board[3],
+            'reader' => JobBoard::READER_FEED,
+            'enabled' => true,
+        ]), $board->listing_url));
+
+        $postings = JobPosting::query()
+            ->orderBy('title')
+            ->get()
+            ->keyBy('title');
+
+        $this->assertSame(['Data Analyst', 'PHP Engineer', 'Senior Laravel Developer'], $postings->keys()->all());
+
+        $this->assertSame('Acme', $postings['Senior Laravel Developer']->company);
+        $this->assertSame('Remote: USA Only', $postings['Senior Laravel Developer']->location);
+        $this->assertSame('https://weworkremotely.com/remote-jobs/acme-senior-laravel-developer', $postings['Senior Laravel Developer']->url);
+
+        $this->assertSame('Beta', $postings['PHP Engineer']->company);
+        $this->assertSame('Remote: Anywhere', $postings['PHP Engineer']->location);
+        $this->assertStringContainsString('PHP and Laravel every day', $postings['PHP Engineer']->description);
+
+        $this->assertSame('Remote: Canada, United States', $postings['Data Analyst']->location);
+
+        // Ready to match without fetching a job page.
+        $this->assertTrue($postings->every(fn (JobPosting $posting) => $posting->details_fetched_at !== null));
+        Http::assertNotSent(fn ($request) => $postings->pluck('url')->contains($request->url()));
+    }
+
     public function test_each_job_on_a_myjobmag_page_listing_several_is_its_own_posting(): void
     {
         Http::fake([

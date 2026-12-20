@@ -3,7 +3,7 @@ import { Button } from "@app/components/ui/button"
 import { linkVariants } from "@app/components/ui/link-variants"
 import ExternalLinkIcon from "@/components/ExternalLinkIcon"
 import Link from "@/components/Link"
-import { cv, markSubmitted, readForm, saveAnswers } from "@/utils/api"
+import { FORM_FILES, markSubmitted, readForm, saveAnswers } from "@/utils/api"
 import {
 	allowJobSites,
 	currentTab,
@@ -21,6 +21,12 @@ const EFFORT: Record<NonNullable<FormField["effort"]>, string> = {
 	check: "Check this",
 	needs_you: "Needs you",
 	optional: "Optional",
+}
+
+// What an upload question shows when Black Mail has the file for it.
+const ATTACHED: Record<string, string> = {
+	cv: "Your CV is attached.",
+	cover_letter: "Your cover letter is attached.",
 }
 
 function answersOf(application: JobApplication): Record<string, string> {
@@ -140,14 +146,26 @@ export default function JobForm({
 						.map((field) => [field.key, answers[field.key] ?? ""])
 				)
 			)
-			const needsCv = fields.some(
-				(field) => field.type === "file" && answers[field.key] === "cv"
+			const asked = new Set(
+				fields
+					.filter((field) => field.type === "file")
+					.map((field) => answers[field.key])
+			)
+			const files = Object.fromEntries(
+				await Promise.all(
+					Object.entries(FORM_FILES)
+						.filter(([upload]) => asked.has(upload))
+						.map(
+							async ([upload, download]) =>
+								[upload, await download(application.id)] as const
+						)
+				)
 			)
 
 			setApplication(saved)
 			setForm(found)
 			setProblems(
-				await fillForm(found, fields, answers, needsCv ? await cv(application.id) : null)
+				await fillForm(found, fields, answers, files)
 			)
 			setPhase("filled")
 		} catch (failure) {
@@ -173,9 +191,9 @@ export default function JobForm({
 		<main className="stack">
 			<button
 				className={linkVariants({
-					variant: "muted",
-					size: "none",
-					className: "self-start font-normal",
+					variant: "outline",
+					size: "sm",
+					className: "self-start",
 				})}
 				onClick={onBack}>
 				← All jobs
@@ -327,7 +345,7 @@ function Answer({
 				<p
 					id={id}
 					className="muted">
-					{value === "cv" ? "Your CV is attached." : (field.note ?? "Add this on the page.")}
+					{ATTACHED[value] ?? field.note ?? "Add this on the page."}
 				</p>
 			) : field.options.length > 0 ? (
 				<>

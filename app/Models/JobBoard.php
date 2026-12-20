@@ -21,6 +21,13 @@ class JobBoard extends Model
 
     public const READER_AI = 'ai';
 
+    /**
+     * Everything comes from the feed (company, location, full description)
+     * and job pages are never fetched, for boards whose pages turn bots
+     * away but whose feeds are open.
+     */
+    public const READER_FEED = 'feed';
+
     protected $guarded = [];
 
     protected $casts = [

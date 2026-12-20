@@ -393,7 +393,9 @@ function FieldInput({
 			<p className="text-sm text-muted-foreground">
 				{value === "cv"
 					? "Your CV is uploaded here."
-					: "Nothing is uploaded here."}
+					: value === "cover_letter"
+						? "Your cover letter is uploaded here."
+						: (field.note || "Nothing is uploaded here.")}
 			</p>
 		)
 	}

@@ -11,6 +11,8 @@ use App\Models\JobBoard;
 use App\Models\JobPosting;
 use App\Models\JobSeekerProfile;
 use App\Services\AiUsageService;
+use App\Services\Cv\CvRenderer;
+use App\Services\Jobs\JobMatcher;
 use App\Services\Jobs\MyJobMagSource;
 use App\Services\Jobs\SafePageFetcher;
 use Illuminate\Support\Collection;
@@ -36,8 +38,10 @@ class ApplicationFormService
 
     public const EFFORT_OPTIONAL = 'optional';
 
-    // The CV is the only upload the app can give a form.
+    // The uploads the app can give a form.
     public const FILE_CV = 'cv';
+
+    public const FILE_COVER_LETTER = 'cover_letter';
 
     // Forms read by the browser extension, in the user's own browser.
     public const ADAPTER_EXTENSION = 'extension';
@@ -53,6 +57,8 @@ class ApplicationFormService
         protected SafePageFetcher $fetcher,
         protected MyJobMagSource $myJobMag,
         protected AiUsageService $aiUsageService,
+        protected JobMatcher $matcher,
+        protected CvRenderer $renderer,
     ) {}
 
     public function prepare(JobApplication $application): void
@@ -123,6 +129,50 @@ class ApplicationFormService
         $cv = $profile ? $application->cvToSend($profile) : null;
 
         return $cv ? ['path' => $cv['path'], 'name' => $this->cvFileName($cv['name'])] : null;
+    }
+
+    /**
+     * The cover letter to upload to the form, as a PDF with the file name
+     * to give it.
+     *
+     * @return array{contents: string, name: string}|null
+     */
+    public function coverLetter(JobApplication $application): ?array
+    {
+        $profile = $application->user->jobSeekerProfile;
+        $letter = $profile ? $this->coverLetterText($application, $profile) : null;
+
+        if ($letter === null) {
+            return null;
+        }
+
+        $name = Str::of($profile->profile['full_name'] ?? $application->user->name)
+            ->squish()
+            ->toString();
+
+        return [
+            'contents' => $this->renderer->letterPdf($name, [
+                $profile->sendingAccount()?->mailbox_address ?? $application->user->email,
+                $profile->contactDetail('phone'),
+            ], $letter),
+            'name' => $this->cvFileName("{$name} Cover Letter.pdf"),
+        ];
+    }
+
+    /**
+     * The letter written for this job, else the user's own letter with
+     * {company} and {role} filled in.
+     */
+    protected function coverLetterText(JobApplication $application, JobSeekerProfile $profile): ?string
+    {
+        return collect([
+            $application->cover_letter,
+            trim((string) $profile->cover_letter) !== ''
+                ? $this->matcher->letterAsWritten($profile, $application->posting)['cover_letter']
+                : null,
+        ])
+            ->map(fn (?string $letter) => trim((string) $letter))
+            ->first(fn (string $letter) => $letter !== '');
     }
 
     /**
@@ -334,9 +384,11 @@ class ApplicationFormService
         $known = fn (string $answer, string $note = '') => ['answer' => $answer, 'source' => 'known', 'note' => $note];
 
         if ($field['type'] === 'file') {
-            return preg_match('/cover|letter|motivation/', $label)
-                ? ['answer' => '', 'source' => 'unknown', 'note' => 'Cover letter files can only be added on the site.']
-                : $known(self::FILE_CV, 'Your CV');
+            return match (true) {
+                ! preg_match('/cover|letter|motivation/', $label) => $known(self::FILE_CV, 'Your CV'),
+                $this->coverLetterText($application, $profile) !== null => $known(self::FILE_COVER_LETTER, 'Your cover letter'),
+                default => ['answer' => '', 'source' => 'unknown', 'note' => 'Add your cover letter in Settings to upload it here.'],
+            };
         }
 
         $contactDetail = $profile->contactDetail($this->contactDetailKey($field, $label));
@@ -485,26 +537,38 @@ class ApplicationFormService
     }
 
     /**
-     * The CV under the name the employer sees: the one tailored to this
-     * job, else the revamped one, else the uploaded one.
+     * The uploads under the names the employer sees: the CV (the one
+     * tailored to this job, else the revamped one, else the uploaded one),
+     * and the cover letter when the form asks for it.
      *
      * @return array<string, string>
      */
     protected function files(JobApplication $application, ?JobSeekerProfile $profile): array
     {
         $cv = $profile ? $application->cvToSend($profile) : null;
+        $coverLetter = collect($application->form['fields'] ?? [])
+            ->contains(fn (array $field) => $field['type'] === 'file' && $field['answer'] === self::FILE_COVER_LETTER)
+                ? $this->coverLetter($application)
+                : null;
+        $paths = collect([
+            self::FILE_CV => $cv ? $this->cvFileName($cv['name']) : null,
+            self::FILE_COVER_LETTER => $coverLetter['name'] ?? null,
+        ])
+            ->filter()
+            ->map(fn (string $name) => "{$this->directory($application)}/upload/{$name}");
 
-        if (! $cv) {
-            return [];
+        if ($cv) {
+            Storage::disk('local')->delete($paths[self::FILE_CV]);
+            Storage::disk('local')->copy($cv['path'], $paths[self::FILE_CV]);
         }
 
-        $name = $this->cvFileName($cv['name']);
-        $path = "{$this->directory($application)}/upload/{$name}";
+        if ($coverLetter) {
+            Storage::disk('local')->put($paths[self::FILE_COVER_LETTER], $coverLetter['contents']);
+        }
 
-        Storage::disk('local')->delete($path);
-        Storage::disk('local')->copy($cv['path'], $path);
-
-        return [self::FILE_CV => Storage::disk('local')->path($path)];
+        return $paths
+            ->map(fn (string $path) => Storage::disk('local')->path($path))
+            ->all();
     }
 
     protected function recordCaptchaSolve(JobApplication $application, string $type): void

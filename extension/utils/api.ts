@@ -85,21 +85,19 @@ export async function markSubmitted(id: number): Promise<void> {
 	await request(`job-applications/${id}/form/submitted`, { method: "POST" })
 }
 
-export type CvFile = { name: string; type: string; base64: string }
+export type FormFile = { name: string; type: string; base64: string }
 
 /**
- * The CV to upload, as text that can be handed to the page (only plain
+ * A file to upload, as text that can be handed to the page (only plain
  * data crosses into it).
  */
-export async function cv(id: number): Promise<CvFile> {
-	const response = await request(`job-applications/${id}/form/cv`, {
-		headers: { Accept: "*/*" },
-	})
+async function download(path: string, fallbackName: string): Promise<FormFile> {
+	const response = await request(path, { headers: { Accept: "*/*" } })
 	const blob = await response.blob()
 	const name =
 		/filename="?([^";]+)"?/.exec(
 			response.headers.get("Content-Disposition") ?? ""
-		)?.[1] ?? "CV.pdf"
+		)?.[1] ?? fallbackName
 	const bytes = new Uint8Array(await blob.arrayBuffer())
 
 	return {
@@ -109,4 +107,11 @@ export async function cv(id: number): Promise<CvFile> {
 			Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")
 		),
 	}
+}
+
+/** The uploads Black Mail can give a form, by the answer that asks for them. */
+export const FORM_FILES: Record<string, (id: number) => Promise<FormFile>> = {
+	cv: (id) => download(`job-applications/${id}/form/cv`, "CV.pdf"),
+	cover_letter: (id) =>
+		download(`job-applications/${id}/form/cover-letter`, "Cover Letter.pdf"),
 }

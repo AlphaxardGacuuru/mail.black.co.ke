@@ -26,7 +26,7 @@ class AddJobBoardCommand extends Command
         {--name= : Display name (defaults to the host)}
         {--listing= : Feed, sitemap or page listing the jobs (found automatically if left out)}
         {--pattern= : Regular expression job page links match (worked out from the listing if left out)}
-        {--reader=structured : How job pages are read: structured (schema.org data) or ai (for boards without it)}
+        {--reader=structured : How job pages are read: structured (schema.org data), ai (for boards without it) or feed (from the feed alone, for boards whose pages turn bots away)}
         {--enable : Switch the board on now (only once its terms are checked)}';
 
     protected $description = 'Check a job board can be read and add it';
@@ -36,8 +36,8 @@ class AddJobBoardCommand extends Command
         $url = rtrim((string) $this->argument('url'), '/');
         $reader = (string) $this->option('reader');
 
-        if (! in_array($reader, [JobBoard::READER_STRUCTURED, JobBoard::READER_AI], true)) {
-            return $this->failWith('--reader must be structured or ai.');
+        if (! in_array($reader, [JobBoard::READER_STRUCTURED, JobBoard::READER_AI, JobBoard::READER_FEED], true)) {
+            return $this->failWith('--reader must be structured, ai or feed.');
         }
 
         $host = (string) parse_url($url, PHP_URL_HOST);
@@ -95,8 +95,14 @@ class AddJobBoardCommand extends Command
             ->take(3);
 
         // The AI reader is only checked for pages it may fetch; reading the
-        // samples with it would cost for nothing.
-        $read = $samples
+        // samples with it would cost for nothing. A feed board's jobs are
+        // checked in the feed, since its pages are never fetched.
+        $read = $reader === JobBoard::READER_FEED
+            ? $entries
+                ->filter(fn (array $entry) => $board->isJobLink($entry['url']) && ($entry['title'] ?? '') !== '')
+                ->take(3)
+                ->map(fn (array $entry) => [...$entry, 'apply_email' => null])
+            : $samples
             ->map(function (string $link) use ($fetcher, $structured, $host, $reader) {
                 try {
                     $html = $fetcher->fetch($link);
@@ -113,9 +119,11 @@ class AddJobBoardCommand extends Command
             ->filter();
 
         if ($read->isEmpty()) {
-            return $this->failWith($reader === JobBoard::READER_AI
-                ? "The job pages couldn't be fetched (or robots.txt blocks them)."
-                : 'The job pages have no structured job data (or robots.txt blocks them). Try --reader=ai.');
+            return $this->failWith(match ($reader) {
+                JobBoard::READER_AI => "The job pages couldn't be fetched (or robots.txt blocks them).",
+                JobBoard::READER_FEED => 'The feed has no jobs with titles.',
+                default => 'The job pages have no structured job data (or robots.txt blocks them). Try --reader=ai.',
+            });
         }
 
         $this->table(
@@ -177,7 +185,7 @@ class AddJobBoardCommand extends Command
 
     /**
      * Entries in the listing on the board's own site; for a sitemap index,
-     * in its first sitemap.
+     * in its first jobs sitemap (else its first).
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -186,7 +194,9 @@ class AddJobBoardCommand extends Command
         $read = $source->read($board, $listing);
 
         if ($read['entries']->isEmpty() && $read['sitemaps']) {
-            $read = $source->read($board, (string) array_key_first($read['sitemaps']));
+            $read = $source->read($board, (string) collect(array_keys($read['sitemaps']))
+                ->sortByDesc(fn (string $sitemap) => preg_match('/job|listing|vacanc|career/i', (string) parse_url($sitemap, PHP_URL_PATH)))
+                ->first());
         }
 
         return $read['entries']

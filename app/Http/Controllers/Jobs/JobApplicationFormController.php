@@ -12,9 +12,12 @@ use App\Models\JobApplication;
 use App\Services\Jobs\ApplicationForms\ApplicationFormService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -171,6 +174,21 @@ class JobApplicationFormController extends Controller
         abort_unless($cv && Storage::disk('local')->exists($cv['path']), 404, 'Upload your CV in Settings first.');
 
         return Storage::disk('local')->download($cv['path'], $cv['name']);
+    }
+
+    /**
+     * The cover letter the browser extension uploads to the form.
+     */
+    public function coverLetter(Request $request, string $id): Response
+    {
+        $coverLetter = $this->applicationFormService->coverLetter($this->application($request, $id));
+
+        abort_unless($coverLetter, 404, 'Add your cover letter in Settings first.');
+
+        return response($coverLetter['contents'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $coverLetter['name'], Str::ascii($coverLetter['name'])),
+        ]);
     }
 
     /**
