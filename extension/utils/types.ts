@@ -38,6 +38,7 @@ export type JobApplication = {
 	status: string
 	matchScore: number | null
 	appliedAt: string | null
+	coverLetter: string | null
 	form: {
 		status: FormStatus
 		error: string | null

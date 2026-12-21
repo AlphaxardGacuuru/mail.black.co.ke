@@ -284,9 +284,7 @@ class JobMatcher
             return;
         }
 
-        $letter = $profile->sendsCoverLetterAsWritten()
-            ? $this->letterAsWritten($profile, $application->posting)
-            : $this->writeLetter($profile, $application);
+        $letter = $this->letter($profile, $application);
 
         if ($letter === null) {
             return;
@@ -304,6 +302,19 @@ class JobMatcher
         if ($profile->tailorsCv()) {
             $this->tailor->request($application);
         }
+    }
+
+    /**
+     * The letter for this job: the user's own as written when they chose
+     * that, else one written by the AI.
+     *
+     * @return array{subject: string, cover_letter: string}|null
+     */
+    public function letter(JobSeekerProfile $profile, JobApplication $application): ?array
+    {
+        return $profile->sendsCoverLetterAsWritten()
+            ? $this->letterAsWritten($profile, $application->posting)
+            : $this->writeLetter($profile, $application);
     }
 
     /**

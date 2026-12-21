@@ -1,6 +1,8 @@
 import { useNavigate } from "@tanstack/react-router"
-import { Check, CircleCheck, LoaderCircle } from "lucide-react"
+import { ArrowRight, Briefcase, Check, CircleCheck, Globe, LoaderCircle } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { useEffect, useState } from "react"
+import type { MouseEvent } from "react"
 import Heading from "@/components/heading"
 import {
 	ConsentField,
@@ -16,12 +18,14 @@ import {
 import type { JobSearchForm } from "@/components/job-search/setup-sections"
 import { Button } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
+import { Link } from "@/components/ui/link"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/contexts/AppContext"
-import { JOB_APPLICATIONS_URL } from "@/lib/job-application-tabs"
+import { JOB_APPLICATIONS_URL, JOB_SEARCH_SETUP_URL } from "@/lib/job-application-tabs"
 import { Head } from "@/lib/spa"
 import toast from "@/lib/toast"
 import { cn } from "@/lib/utils"
+import { edit as editMailAccounts } from "@/routes/mail-accounts"
 import {
 	errorMessage,
 	useJobSearch,
@@ -38,6 +42,70 @@ const STEP_TITLES: Record<JobSearchSetupStep, string> = {
 	cover_letter: "Cover letter",
 	preferences: "What to look for",
 	sending: "Turn it on",
+}
+
+/**
+ * The first question for someone who has set up neither a domain nor job
+ * search: job seekers carry on with the wizard, everyone else goes to
+ * their domain settings.
+ */
+function StartStep({ onJobSearch }: { onJobSearch: () => void }) {
+	const choices: {
+		icon: LucideIcon
+		title: string
+		description: string
+		href: string
+		onClick?: (event: MouseEvent) => void
+	}[] = [
+		{
+			icon: Briefcase,
+			title: "Yes, I'm looking for a job",
+			description:
+				"Upload your CV and we'll find jobs that fit you every day, write a cover letter for each and apply from your own Black Mail address.",
+			href: JOB_SEARCH_SETUP_URL,
+			onClick: (event) => {
+				event.preventDefault()
+				onJobSearch()
+			},
+		},
+		{
+			icon: Globe,
+			title: "No, I want to set up my domain",
+			description:
+				"Connect your own domain and create the email addresses you'll send and receive mail from.",
+			href: editMailAccounts().url,
+		},
+	]
+
+	return (
+		<div className="mx-auto w-full max-w-2xl">
+			<Heading
+				title="Are you looking for a job?"
+				description="Tell us what brings you to Black Mail and we'll set it up for you."
+			/>
+
+			<div className="grid gap-4 sm:grid-cols-2">
+				{choices.map(({ icon: Icon, title, description, href, onClick }) => (
+					<Link
+						key={title}
+						href={href}
+						variant="outline"
+						size="none"
+						className="group h-full flex-col items-start justify-start gap-3 whitespace-normal rounded-2xl p-5 text-left normal-case text-foreground hover:text-primary-foreground dark:text-primary dark:hover:text-primary-foreground"
+						onClick={onClick}>
+						<span className="flex w-full items-center justify-between">
+							<Icon className="size-6" />
+							<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+						</span>
+						<span className="text-base font-semibold">{title}</span>
+						<span className="text-sm leading-6 font-normal opacity-80">
+							{description}
+						</span>
+					</Link>
+				))}
+			</div>
+		</div>
+	)
 }
 
 /**
@@ -76,6 +144,11 @@ function Wizard({ state }: { state: JobSearchState }) {
 		)
 	)
 	const [step, setStep] = useState(() => resumeStep(state, steps))
+	// Someone who hasn't started job search or added a domain is first
+	// asked which they're here for.
+	const [asking, setAsking] = useState(
+		() => !auth?.mailgunDomains?.length && !state.profile?.setupStep && !hasCv(state)
+	)
 	const [form, setForm] = useState<JobSearchForm>(() => formFrom(state))
 	const index = steps.indexOf(step)
 	const address = auth?.mailgunAccounts?.find(
@@ -121,6 +194,17 @@ function Wizard({ state }: { state: JobSearchState }) {
 			: step === "address"
 				? !state.needsMailbox
 				: true
+
+	if (asking) {
+		return (
+			<StartStep
+				onJobSearch={() => {
+					setAsking(false)
+					goTo(steps[0])
+				}}
+			/>
+		)
+	}
 
 	return (
 		<div className="mx-auto w-full max-w-2xl space-y-6">

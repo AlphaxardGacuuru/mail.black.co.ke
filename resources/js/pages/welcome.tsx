@@ -3,26 +3,24 @@ import type { FC } from "react"
 import AppLogo from "@/components/app-logo"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { GlassCard, GlassInner } from "@/components/ui/glass-card"
+import { Link } from "@/components/ui/link"
 import MailStatusIcon from "@/components/mail/MailStatusIcon"
 import type { MailMessageStatus } from "@/types/mail"
-import { Link } from "@/components/ui/link"
 import {
 	ArrowRight,
 	BellRing,
 	Briefcase,
 	CheckCircle2,
-	Clock,
+	FileSearch,
 	FileText,
-	Globe,
 	Inbox,
-	Mail,
 	MessageCircle,
 	Newspaper,
 	Send,
 	Share2,
-	ShieldCheck,
 	Sparkles,
-	Wand2,
+	Upload,
+	Wallet,
 } from "lucide-react"
 import { ScrollToTopButton } from "@/components/scroll-to-top-button"
 import LegalLinks from "@/components/legal/legal-links"
@@ -31,135 +29,43 @@ type WelcomeProps = {
 	canRegister?: boolean
 }
 
-function ComingSoonBadge() {
-	return (
-		<span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary">
-			Coming soon
-		</span>
-	)
-}
-
-type StatusLegendEntry = {
-	status: MailMessageStatus
-	isRead?: boolean
-	label: string
-	description: string
-	comingSoon?: boolean
-}
-
-const heroStatusLegend: StatusLegendEntry[] = [
-	{ status: "sent", label: "Sent", description: "left your outbox" },
-	{
-		status: "delivered",
-		label: "Delivered",
-		description: "reached their inbox",
-		comingSoon: true,
-	},
-	{
-		status: "opened",
-		label: "Opened",
-		description: "they've read it",
-		comingSoon: true,
-	},
+const heroSteps = [
+	{ icon: Upload, label: "Upload your CV", description: "once, as a PDF" },
+	{ icon: CheckCircle2, label: "Approve matches", description: "or turn on autopilot" },
+	{ icon: Inbox, label: "Get replies", description: "straight to your inbox" },
 ]
 
-const fullStatusLegend: StatusLegendEntry[] = [
-	{ status: "queued", label: "Queued", description: "Waiting to send." },
-	{ status: "sent", label: "Sent", description: "Left your outbox." },
-	{
-		status: "delivered",
-		label: "Delivered",
-		description: "Reached their inbox.",
-		comingSoon: true,
-	},
-	{
-		status: "opened",
-		label: "Opened",
-		description:
-			"They've read it. The tick turns primary the instant it happens.",
-		comingSoon: true,
-	},
-	{
-		status: "clicked",
-		label: "Clicked",
-		description: "They followed a link inside it.",
-		comingSoon: true,
-	},
-	{
-		status: "failed",
-		label: "Failed",
-		description: "The send attempt failed.",
-	},
-	{
-		status: "bounced",
-		label: "Bounced",
-		description: "Rejected by their mail server.",
-		comingSoon: true,
-	},
+// A made-up day of matches for the hero card.
+const mockMatches = [
+	{ title: "Senior Accountant", company: "Acme Ltd", score: 92, status: "Employer replied" },
+	{ title: "Finance Analyst", company: "Savanna Bank", score: 87, status: "Applied today" },
+	{ title: "Audit Associate", company: "Kilele & Co", score: 81, status: "Cover letter ready" },
 ]
 
-const featureHighlights = [
+const howItWorks = [
 	{
-		icon: Inbox,
-		title: "Every stage, visible",
+		icon: Upload,
+		title: "Tell us what you're after",
 		description:
-			"A clock for queued, one tick the moment it's sent — delivery, open, and click ticks are rolling out next.",
+			"Upload your CV and say which roles you want and where. No email address to apply from? You get a free one on mail.black.co.ke.",
 	},
 	{
-		icon: Wand2,
-		title: "AI-suggested replies",
+		icon: Briefcase,
+		title: "Matches arrive every day",
 		description:
-			"One tap drafts a reply from the thread's context. Edit it, or send it as it is.",
+			"New postings from job boards and companies' own career pages are scored against your CV every night. Only strong fits make your list.",
+	},
+	{
+		icon: Sparkles,
+		title: "Every application written for the job",
+		description:
+			"Each match gets its own cover letter, with your CV revamped by AI and, if you like, tailored to the role. Approve each one, or let autopilot send them within a daily limit you set.",
 	},
 	{
 		icon: BellRing,
-		title: "Instant notifications",
+		title: "Replies come straight to you",
 		description:
-			"New mail, chats and job replies arrive as push notifications, with per-category settings.",
-	},
-	{
-		icon: Globe,
-		title: "Your domain, your inbox",
-		description:
-			"Send and receive on your own domain, backed by verified, Mailgun-authenticated credentials.",
-	},
-]
-
-const productPillars = [
-	{
-		icon: Briefcase,
-		eyebrow: "Jobs",
-		title: "A job search that runs itself",
-		description:
-			"Tell us what you do and where you want to work. New postings are matched to your profile every day, and you choose how far it goes.",
-		points: [
-			"Matched jobs with a tailored cover letter, sent with your CV once you approve, or on autopilot.",
-			"Employer forms filled in for you to review, with answers you've typed remembered for next time.",
-			"Share a job post from WhatsApp or any app and it lands in your list.",
-			"Salary estimates, an AI CV revamp, and employer replies tracked in one place.",
-		],
-	},
-	{
-		icon: MessageCircle,
-		eyebrow: "Chats",
-		title: "Real-time chats",
-		description: "Message anyone on Black without leaving the app.",
-		points: [
-			"Typing indicators, plus sent and read ticks on every message.",
-			"Attachments, starred messages and forwarding.",
-			"Live location sharing, for as long as you choose.",
-		],
-	},
-	{
-		icon: Newspaper,
-		eyebrow: "Stories",
-		title: "Career news, daily",
-		description:
-			"Short stories on the news that matters to your field, waiting at the top of your chats.",
-		points: [
-			"Picked for the career fields you follow.",
-			"Unread stories flagged so you never miss one.",
-		],
+			"Applications go out from your own address, so employers reply to your Black Mail inbox, and you get a notification the moment they do.",
 	},
 ]
 
@@ -187,48 +93,84 @@ const jobShowcase = [
 		eyebrow: "Browser extension",
 		title: "Apply on any company's own site",
 		description:
-			"The extension reads the employer's form in your browser, fills in your answers from Black Mail and attaches your CV. You check it and press Submit.",
+			"Some employers only take applications through a form on their site. The extension reads the form in your browser, fills in your answers and attaches your CV and cover letter. You check it and press Submit.",
 		image: "extension",
 		width: 1600,
 		height: 1033,
 		alt: "An employer's application form filled in by the Black Mail extension, with its side panel marking each answer as filled, to check, or needing you.",
-		comingSoon: true,
 	},
 ]
 
-const workflowBenefits = [
-	{ text: "Status tracking for every message you send, queued through sent." },
-	{
-		text: "Delivery confirmation and read receipts, powered by Mailgun's webhooks.",
-		comingSoon: true,
-	},
-	{ text: "A threaded inbox with AI-suggested replies." },
-	{ text: "Jobs matched and applied to, with your approval." },
-	{ text: "Chats with read ticks, attachments and live location." },
-	{ text: "Push notifications, installable as an app on any device." },
+const cvCheckPoints = [
+	"A score for how well your CV fits the job",
+	"What the job asks for that your CV doesn't show",
+	"What stops hiring software reading your CV",
+	"Exactly what to fix first",
 ]
 
-const mockInbox = [
+const alsoIncluded = [
 	{
-		from: "Acme Corp",
-		subject: "Q3 proposal, final review",
-		time: "9:41 AM",
-		status: "delivered" as MailMessageStatus,
-		isRead: false,
+		icon: Inbox,
+		eyebrow: "Mail",
+		title: "A full email client",
+		description:
+			"A threaded inbox with AI-suggested replies and a status tick on every message you send, on our address or your own domain.",
 	},
 	{
-		from: "Jordan Lee",
-		subject: "Following up on yesterday's call",
-		time: "8:15 AM",
-		status: "received" as MailMessageStatus,
-		isRead: true,
+		icon: MessageCircle,
+		eyebrow: "Chats",
+		title: "Real-time chats",
+		description:
+			"Message anyone on Black, with read ticks, attachments and live location.",
 	},
 	{
-		from: "Hiring Team",
-		subject: "Re: Application for Product Designer",
-		time: "Yesterday",
-		status: "received" as MailMessageStatus,
-		isRead: false,
+		icon: Newspaper,
+		eyebrow: "Stories",
+		title: "Career news, daily",
+		description:
+			"Short stories on the news that matters to your field, at the top of your chats.",
+	},
+]
+
+const extras = [
+	{ icon: Share2, text: "Install it as an app, then share job posts from WhatsApp straight into it." },
+	{ icon: Wallet, text: "See what a job is likely to pay before you apply." },
+	{ icon: FileText, text: "Download your revamped CV as a PDF or Word file." },
+]
+
+const receiptStages: { status: MailMessageStatus; label: string; description: string }[] = [
+	{ status: "queued", label: "Queued", description: "Waiting to send." },
+	{ status: "sent", label: "Sent", description: "Left your outbox." },
+	{ status: "delivered", label: "Delivered", description: "Reached their inbox." },
+	{ status: "opened", label: "Opened", description: "They've read it." },
+	{ status: "clicked", label: "Clicked", description: "They followed a link in it." },
+]
+
+const faqs = [
+	{
+		question: "Does it send applications without asking me?",
+		answer:
+			"Only if you turn on autopilot. Otherwise every application waits for you to approve it, and you can edit the cover letter first.",
+	},
+	{
+		question: "Where do the jobs come from?",
+		answer:
+			"Job boards and companies' own career pages, checked every day. You can also share any job post into the app, from WhatsApp or anywhere else.",
+	},
+	{
+		question: "What about jobs that need an online form?",
+		answer:
+			"They're listed under Self Apply. The browser extension fills in the employer's form for you, and you press Submit.",
+	},
+	{
+		question: "Which email address do applications come from?",
+		answer:
+			"Your own Black Mail address, so replies come back to your inbox and nowhere else.",
+	},
+	{
+		question: "Is my CV safe?",
+		answer:
+			"It's stored privately and only sent to the employers you apply to.",
 	},
 ]
 
@@ -343,67 +285,61 @@ const Welcome: FC<WelcomeProps> = () => {
 
 			{/* START: Hero Section */}
 			<section
-				data-cursor-label="Inbox overview"
+				data-cursor-label="Your job search"
 				className="relative z-10 mx-auto max-w-7xl px-4 pb-18 pt-10 sm:px-6 lg:px-8 lg:pb-24 lg:pt-16">
 				<div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
 					<div className="space-y-8">
-						<div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-4 py-2 text-sm text-primary shadow-sm backdrop-blur-sm">
-							<Sparkles className="size-4" />
-							<span>Mail, chats and your job search in one app</span>
+						<div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-4 py-2 text-sm text-foreground shadow-sm backdrop-blur-sm dark:text-primary">
+							<Briefcase className="size-4" />
+							<span>Your job search, on autopilot</span>
 						</div>
 
 						<div className="space-y-5">
 							<h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
 								<span className="bg-linear-to-r from-primary via-foreground to-primary bg-clip-text text-transparent dark:via-white">
-									Send email. Know it landed. Land the job.
+									Wake up to new jobs, with the applications already written.
 								</span>
 							</h1>
 							<p className="max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
-								An email client built around one status icon that tells you
-								exactly where every message stands, with chats, daily career
-								news and a job search that applies for you, all in the same
-								place.
+								Upload your CV once. Every day Black Mail finds jobs that fit
+								you, writes a cover letter for each one and sends your
+								application from your own email address.
 							</p>
 							<p className="max-w-xl text-base leading-7 text-muted-foreground/90">
-								Queued and sent today. Delivery, open, and click tracking are
-								rolling out next, powered by Mailgun's webhooks and tracking
-								pixels.
+								You approve every application, or let it run on autopilot.
 							</p>
 						</div>
 
 						<div className="flex flex-wrap gap-3">
 							<Link
 								href="/register"
-								variant="solid"
+								variant="outline"
 								size="lg"
-								className={`capitalize shadow-lg shadow-primary/20 ${magnifyHoverClass}`}>
-								start now
+								className={`text-foreground dark:text-primary hover:text-primary-foreground dark:hover:text-primary-foreground bg-background/70 shadow-lg shadow-primary/20 backdrop-blur-sm ${magnifyHoverClass}`}>
+								start applying
 								<ArrowRight className="size-4" />
 							</Link>
 							<Link
-								href="#platform"
+								href="/cv-check"
 								variant="outline"
 								size="lg"
-								className={`border-border/70 bg-background/70 backdrop-blur-sm ${magnifyHoverClass}`}>
-								see how it works
+								className={`text-foreground dark:text-primary hover:text-primary-foreground dark:hover:text-primary-foreground border-border/70 bg-background/70 backdrop-blur-sm ${magnifyHoverClass}`}>
+								<FileSearch className="size-4" />
+								check your CV free
 							</Link>
 						</div>
 
 						<div className="grid gap-3 sm:grid-cols-3">
-							{heroStatusLegend.map((entry) => (
+							{heroSteps.map(({ icon: Icon, label, description }) => (
 								<GlassCard
-									key={entry.label}
+									key={label}
 									className={`p-4 ${magnifyHoverClass}`}>
 									<div className="flex items-center gap-2">
-										<MailStatusIcon
-											status={entry.status}
-											className="size-4"
-										/>
-										<p className="text-sm font-semibold">{entry.label}</p>
-										{entry.comingSoon && <ComingSoonBadge />}
+										<Icon className="size-4 text-primary" />
+										<p className="text-sm font-semibold">{label}</p>
 									</div>
 									<p className="mt-2 text-sm text-muted-foreground">
-										{entry.description}
+										{description}
 									</p>
 								</GlassCard>
 							))}
@@ -412,7 +348,7 @@ const Welcome: FC<WelcomeProps> = () => {
 
 					<div
 						className="relative"
-						data-cursor-label="Live inbox preview">
+						data-cursor-label="Today's matches">
 						{/* START: First Card Local Backdrop Elements */}
 						<div className="pointer-events-none absolute -inset-x-8 -inset-y-10 z-0 overflow-visible">
 							<div className="bg-motion-float bg-motion-delay-1 absolute left-[2%] top-[8%] h-32 w-32 rounded-[1.6rem] bg-white/62 dark:bg-white/24" />
@@ -428,39 +364,38 @@ const Welcome: FC<WelcomeProps> = () => {
 								<div className="flex items-center justify-between gap-3">
 									<div>
 										<p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
-											Live inbox
+											While you slept
 										</p>
-										<CardTitle className="mt-2 text-2xl">Inbox</CardTitle>
+										<CardTitle className="mt-2 text-2xl">
+											Today's matches
+										</CardTitle>
 									</div>
 									<div className="rounded-2xl border border-primary/20 bg-primary/10 p-3 text-primary">
-										<Mail className="size-6" />
+										<Briefcase className="size-6" />
 									</div>
 								</div>
 							</CardHeader>
 							<CardContent className="relative z-10 space-y-3 pb-20">
-								{mockInbox.map((message) => (
+								{mockMatches.map((match) => (
 									<GlassInner
-										key={message.subject}
+										key={match.title}
 										className="flex items-center gap-3 p-3">
-										<div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">
-											{message.from.slice(0, 2).toUpperCase()}
+										<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-foreground dark:text-primary">
+											{match.score}%
 										</div>
 										<div className="min-w-0 flex-1">
 											<div className="flex items-center justify-between gap-2">
 												<span className="truncate text-sm font-medium">
-													{message.from}
+													{match.title}
 												</span>
 												<span className="shrink-0 text-xs text-muted-foreground">
-													{message.time}
+													{match.company}
 												</span>
 											</div>
 											<div className="flex items-center gap-1.5">
-												<MailStatusIcon
-													status={message.status}
-													className="size-3.5 shrink-0"
-												/>
+												<CheckCircle2 className="size-3.5 shrink-0 text-primary" />
 												<p className="truncate text-sm text-muted-foreground">
-													{message.subject}
+													{match.status}
 												</p>
 											</div>
 										</div>
@@ -470,15 +405,15 @@ const Welcome: FC<WelcomeProps> = () => {
 						</Card>
 
 						<GlassCard
-							className={`absolute -bottom-6 -left-6 z-20 hidden w-56 p-4 lg:block ${magnifyHoverClass}`}>
+							className={`absolute -bottom-6 -left-6 z-20 hidden w-60 p-4 lg:block ${magnifyHoverClass}`}>
 							<div className="flex items-start gap-3">
 								<div className="rounded-2xl bg-primary/10 p-2 text-primary">
-									<Wand2 className="size-5" />
+									<BellRing className="size-5" />
 								</div>
 								<div>
-									<p className="text-sm font-medium">Reply in one tap</p>
+									<p className="text-sm font-medium">Acme Ltd replied</p>
 									<p className="mt-1 text-sm text-muted-foreground">
-										AI drafts a reply from the thread, ready for you to send.
+										"We'd like to invite you for an interview on Monday."
 									</p>
 								</div>
 							</div>
@@ -488,47 +423,37 @@ const Welcome: FC<WelcomeProps> = () => {
 			</section>
 			{/* END: Hero Section */}
 
-			{/* START: Feature Highlights Section */}
+			{/* START: How It Works Section */}
 			<section
-				data-cursor-label="Read receipt intelligence"
+				data-cursor-label="How it works"
+				id="how-it-works"
 				className="relative z-10 border-y border-white/25 bg-white/38 py-16 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/28">
 				<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 					<div className="mx-auto max-w-3xl text-center">
 						<p className="text-sm font-medium uppercase tracking-[0.28em] text-primary">
-							Everything Email. One Inbox
+							How it works
 						</p>
 						<h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-							Designed around one question: did they see it?
+							Set it up once. It applies every day.
 						</h2>
 						<p className="mt-4 text-lg leading-8 text-muted-foreground">
-							Every message carries a status icon that answers that question at
-							a glance, before you ever have to ask.
+							The hours you spent searching, rewriting cover letters and
+							filling in forms now take a few taps.
 						</p>
 					</div>
 
-					<div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-5">
-						<GlassCard className="group p-6 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.08] hover:shadow-lg">
-							<div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-								<MailStatusIcon
-									status="opened"
-									className="size-4"
-								/>
-							</div>
-							<h3 className="mt-5 flex items-center gap-2 text-lg font-semibold">
-								Read receipts, done right
-								<ComingSoonBadge />
-							</h3>
-							<p className="mt-3 text-sm leading-6 text-muted-foreground">
-								The moment someone opens your email, the triple check will turn
-								primary — rolling out next, powered by Mailgun.
-							</p>
-						</GlassCard>
-						{featureHighlights.map(({ icon: Icon, title, description }) => (
+					<div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+						{howItWorks.map(({ icon: Icon, title, description }, index) => (
 							<GlassCard
 								key={title}
-								className="group p-6 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.08] hover:shadow-lg">
-								<div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-									<Icon className="size-5" />
+								className="group p-6 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.04] hover:shadow-lg">
+								<div className="flex items-center justify-between">
+									<div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+										<Icon className="size-5" />
+									</div>
+									<span className="text-3xl font-semibold text-primary/30">
+										{index + 1}
+									</span>
 								</div>
 								<h3 className="mt-5 text-lg font-semibold">{title}</h3>
 								<p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -539,91 +464,7 @@ const Welcome: FC<WelcomeProps> = () => {
 					</div>
 				</div>
 			</section>
-			{/* END: Feature Highlights Section */}
-
-			{/* START: Product Pillars Section */}
-			<section
-				data-cursor-label="More than mail"
-				id="more"
-				className="relative z-10 mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
-				<div className="mb-10 max-w-3xl">
-					<p className="text-sm font-medium uppercase tracking-[0.28em] text-primary">
-						More than mail
-					</p>
-					<h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-						Your next job, your conversations and your news, next to your inbox.
-					</h2>
-					<p className="mt-4 text-lg leading-8 text-muted-foreground">
-						No mailbox yet? Turning on job search gives you a free address on
-						mail.black.co.ke to apply from.
-					</p>
-				</div>
-
-				<div className="grid gap-6 lg:grid-cols-[1.3fr_1fr_1fr]">
-					{productPillars.map(
-						({ icon: Icon, eyebrow, title, description, points }) => (
-							<Card
-								key={eyebrow}
-								className={`overflow-hidden ${magnifyHoverClass}`}>
-								<CardHeader className="pb-4">
-									<div className="flex items-center gap-3">
-										<div className="rounded-2xl bg-primary/10 p-3 text-primary">
-											<Icon className="size-5" />
-										</div>
-										<div>
-											<p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-												{eyebrow}
-											</p>
-											<CardTitle className="mt-1">{title}</CardTitle>
-										</div>
-									</div>
-								</CardHeader>
-								<CardContent className="space-y-4">
-									<p className="text-sm leading-6 text-muted-foreground">
-										{description}
-									</p>
-									<ul className="space-y-2">
-										{points.map((point) => (
-											<li
-												key={point}
-												className="flex items-start gap-2 text-sm leading-6 text-foreground/90">
-												<CheckCircle2 className="mt-1 size-4 shrink-0 text-primary" />
-												{point}
-											</li>
-										))}
-									</ul>
-								</CardContent>
-							</Card>
-						)
-					)}
-				</div>
-
-				<div className="mt-6 grid gap-3 sm:grid-cols-3">
-					<GlassCard
-						className={`flex items-start gap-3 p-4 ${magnifyHoverClass}`}>
-						<Share2 className="mt-0.5 size-5 shrink-0 text-primary" />
-						<p className="text-sm leading-6 text-foreground/90">
-							Install it as an app, then share job posts straight into it.
-						</p>
-					</GlassCard>
-					<GlassCard
-						className={`flex items-start gap-3 p-4 ${magnifyHoverClass}`}>
-						<FileText className="mt-0.5 size-5 shrink-0 text-primary" />
-						<p className="text-sm leading-6 text-foreground/90">
-							Revamp your CV with AI into a clean, ATS-friendly document.
-						</p>
-					</GlassCard>
-					<GlassCard
-						className={`flex items-start gap-3 p-4 ${magnifyHoverClass}`}>
-						<Send className="mt-0.5 size-5 shrink-0 text-primary" />
-						<p className="text-sm leading-6 text-foreground/90">
-							Applications go out from your own address, so replies come
-							straight back to your inbox.
-						</p>
-					</GlassCard>
-				</div>
-			</section>
-			{/* END: Product Pillars Section */}
+			{/* END: How It Works Section */}
 
 			{/* START: Job Showcase Section */}
 			<section
@@ -631,26 +472,15 @@ const Welcome: FC<WelcomeProps> = () => {
 				className="relative z-10 mx-auto max-w-7xl space-y-16 px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
 				{jobShowcase.map(
 					(
-						{
-							eyebrow,
-							title,
-							description,
-							image,
-							width,
-							height,
-							alt,
-							comingSoon,
-							phone,
-						},
+						{ eyebrow, title, description, image, width, height, alt, phone },
 						index
 					) => (
 						<div
 							key={image}
 							className="grid items-center gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-12">
 							<div className={index % 2 === 1 ? "lg:order-2" : ""}>
-								<p className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.28em] text-primary">
+								<p className="text-sm font-medium uppercase tracking-[0.28em] text-primary">
 									{eyebrow}
-									{comingSoon && <ComingSoonBadge />}
 								</p>
 								<h2 className="mt-3 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
 									{title}
@@ -713,200 +543,205 @@ const Welcome: FC<WelcomeProps> = () => {
 			</section>
 			{/* END: Job Showcase Section */}
 
-			{/* START: Platform Walkthrough Section */}
+			{/* START: CV Check Section */}
 			<section
-				data-cursor-label="Delivery status walkthrough"
-				id="platform"
-				className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-				<div className="mb-10 max-w-3xl">
-					<p className="text-sm font-medium uppercase tracking-[0.28em] text-primary">
-						Platform walkthrough
-					</p>
-					<h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-						Every stage of a message, one status icon at a time.
-					</h2>
-					<p className="mt-4 text-lg leading-8 text-muted-foreground">
-						No dashboards to dig through. The icon at the bottom-left of every
-						message already tells the story.
-					</p>
-				</div>
-
-				<Card className={`overflow-hidden ${magnifyHoverClass}`}>
-					<CardHeader className="pb-4">
-						<div className="flex items-center gap-3">
-							<div className="rounded-2xl bg-primary/10 p-3 text-primary">
-								<MailStatusIcon
-									status="clicked"
-									className="size-5"
-								/>
-							</div>
-							<div>
-								<p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-									Status legend
-								</p>
-								<CardTitle className="mt-1">From queued to clicked</CardTitle>
-							</div>
-						</div>
-					</CardHeader>
-					<CardContent>
-						<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-							{fullStatusLegend.map((entry) => (
-								<GlassInner
-									key={`${entry.status}-${entry.isRead ?? ""}`}
-									className="p-4">
-									<div className="flex items-center gap-2">
-										<MailStatusIcon
-											status={entry.status}
-											className="size-4"
-										/>
-										<p className="text-sm font-semibold">{entry.label}</p>
-										{entry.comingSoon && <ComingSoonBadge />}
-									</div>
-									<p className="mt-2 text-sm leading-6 text-muted-foreground">
-										{entry.description}
-									</p>
-								</GlassInner>
-							))}
-						</div>
-					</CardContent>
-				</Card>
-
-				<div className="mt-6 grid gap-6 lg:grid-cols-3">
-					<Card className={`overflow-hidden ${magnifyHoverClass}`}>
-						<CardHeader className="pb-4">
-							<div className="flex items-center gap-3">
-								<div className="rounded-2xl bg-primary/10 p-3 text-primary">
-									<Inbox className="size-5" />
-								</div>
-								<div>
-									<p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-										Organize
-									</p>
-									<CardTitle className="mt-1">Threaded inbox</CardTitle>
-								</div>
-							</div>
-						</CardHeader>
-						<CardContent>
-							<p className="text-sm leading-6 text-muted-foreground">
-								Replies collapse into a single thread with starred, sent, and
-								archive views, so a conversation never gets lost across a dozen
-								replies.
-							</p>
-						</CardContent>
-					</Card>
-
-					<Card className={`overflow-hidden ${magnifyHoverClass}`}>
-						<CardHeader className="pb-4">
-							<div className="flex items-center gap-3">
-								<div className="rounded-2xl bg-primary/10 p-3 text-primary">
-									<ShieldCheck className="size-5" />
-								</div>
-								<div>
-									<p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-										Reliability
-									</p>
-									<CardTitle className="mt-1 flex items-center gap-2">
-										Bounce handling
-										<ComingSoonBadge />
-									</CardTitle>
-								</div>
-							</div>
-						</CardHeader>
-						<CardContent>
-							<p className="text-sm leading-6 text-muted-foreground">
-								Failed sends are flagged the moment they happen today. Bounce
-								detection straight from Mailgun's webhook is next.
-							</p>
-						</CardContent>
-					</Card>
-
-					<Card className={`overflow-hidden ${magnifyHoverClass}`}>
-						<CardHeader className="pb-4">
-							<div className="flex items-center gap-3">
-								<div className="rounded-2xl bg-primary/10 p-3 text-primary">
-									<Globe className="size-5" />
-								</div>
-								<div>
-									<p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-										Identity
-									</p>
-									<CardTitle className="mt-1">Your own domain</CardTitle>
-								</div>
-							</div>
-						</CardHeader>
-						<CardContent>
-							<p className="text-sm leading-6 text-muted-foreground">
-								Send and receive as you@yourdomain, backed by verified Mailgun
-								credentials, not a shared, generic address.
-							</p>
-						</CardContent>
-					</Card>
-				</div>
-			</section>
-			{/* END: Platform Walkthrough Section */}
-
-			{/* START: Closing CTA Section */}
-			<section
-				data-cursor-label="Get started"
-				className="relative z-10 mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+				data-cursor-label="Free CV check"
+				className="relative z-10 mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
 				<Card
 					className={`overflow-hidden bg-linear-to-br from-primary/18 via-white/52 to-white/36 shadow-xl dark:from-primary/20 dark:via-slate-950/40 dark:to-slate-950/28 ${magnifyHoverClass}`}>
 					<CardContent className="grid gap-8 p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:p-10">
 						<div>
-							<p className="text-sm font-medium uppercase tracking-[0.28em] text-primary">
-								Everything in one inbox
+							<p className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.28em] text-primary">
+								<FileSearch className="size-4" />
+								Free CV check
 							</p>
 							<h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-								One app for your mail, your chats and your next job.
+								Is your CV getting you interviews?
 							</h2>
 							<p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
-								Whether you're sending a handful of emails a day, chatting with
-								your team or looking for your next role, Black Mail keeps it all
-								in one place and tells you exactly what happened.
+								Upload it, paste a job ad, and find out in under a minute. No
+								sign-up, and your CV isn't saved.
 							</p>
-							<div className="mt-6 grid gap-3 sm:grid-cols-2">
-								{workflowBenefits.map((benefit) => (
-									<GlassInner
-										key={benefit.text}
-										className={`flex items-start gap-3 p-4 ${magnifyHoverClass}`}>
-										{benefit.comingSoon ? (
-											<Clock className="mt-0.5 size-5 shrink-0 text-primary" />
-										) : (
-											<CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
-										)}
-										<p className="text-sm leading-6 text-foreground/90">
-											{benefit.text}
-											{benefit.comingSoon && (
-												<>
-													{" "}
-													<ComingSoonBadge />
-												</>
-											)}
-										</p>
-									</GlassInner>
+							<ul className="mt-6 grid gap-3 sm:grid-cols-2">
+								{cvCheckPoints.map((point) => (
+									<li
+										key={point}
+										className="flex items-start gap-2 text-sm leading-6 text-foreground/90">
+										<CheckCircle2 className="mt-1 size-4 shrink-0 text-primary" />
+										{point}
+									</li>
 								))}
-							</div>
+							</ul>
 						</div>
 
-						<div className="flex flex-col gap-3 lg:min-w-64">
-							<Link
-								href="/mail"
-								variant="solid"
-								size="lg"
-								className={`w-full justify-center capitalize ${magnifyHoverClass}`}>
-								open inbox
-								<ArrowRight className="size-4" />
-							</Link>
-							<Link
-								href="#platform"
-								variant="outline"
-								size="lg"
-								className={`w-full justify-center capitalize ${magnifyHoverClass}`}>
-								review status icons
-							</Link>
-						</div>
+						<Link
+							href="/cv-check"
+							variant="outline"
+							size="lg"
+							className={`text-foreground dark:text-primary hover:text-primary-foreground dark:hover:text-primary-foreground w-full justify-center lg:min-w-64 ${magnifyHoverClass}`}>
+							check your CV free
+							<ArrowRight className="size-4" />
+						</Link>
 					</CardContent>
 				</Card>
+			</section>
+			{/* END: CV Check Section */}
+
+			{/* START: Also Included Section */}
+			<section
+				data-cursor-label="Also in the app"
+				id="more"
+				className="relative z-10 mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+				<div className="mb-10 max-w-3xl">
+					<p className="text-sm font-medium uppercase tracking-[0.28em] text-primary">
+						Also in the app
+					</p>
+					<h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+						Your inbox, your chats and your news, next to your job search.
+					</h2>
+				</div>
+
+				<div className="grid gap-6 lg:grid-cols-3">
+					{alsoIncluded.map(({ icon: Icon, eyebrow, title, description }) => (
+						<Card
+							key={eyebrow}
+							className={`overflow-hidden ${magnifyHoverClass}`}>
+							<CardHeader className="pb-4">
+								<div className="flex items-center gap-3">
+									<div className="rounded-2xl bg-primary/10 p-3 text-primary">
+										<Icon className="size-5" />
+									</div>
+									<div>
+										<p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+											{eyebrow}
+										</p>
+										<CardTitle className="mt-1">{title}</CardTitle>
+									</div>
+								</div>
+							</CardHeader>
+							<CardContent>
+								<p className="text-sm leading-6 text-muted-foreground">
+									{description}
+								</p>
+							</CardContent>
+						</Card>
+					))}
+				</div>
+
+				<div className="mt-6 grid gap-3 sm:grid-cols-3">
+					{extras.map(({ icon: Icon, text }) => (
+						<GlassCard
+							key={text}
+							className={`flex items-start gap-3 p-4 ${magnifyHoverClass}`}>
+							<Icon className="mt-0.5 size-5 shrink-0 text-primary" />
+							<p className="text-sm leading-6 text-foreground/90">{text}</p>
+						</GlassCard>
+					))}
+				</div>
+			</section>
+			{/* END: Also Included Section */}
+
+			{/* START: Read Receipts Section */}
+			<section
+				data-cursor-label="Read receipts"
+				id="read-receipts"
+				className="relative z-10 mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+				<GlassCard className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:p-10">
+					<div>
+						<p className="text-sm font-medium uppercase tracking-[0.28em] text-primary">
+							Read receipts
+						</p>
+						<h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+							Know when they've read it.
+						</h2>
+						<p className="mt-4 leading-7 text-muted-foreground">
+							Every email you send carries a tick that follows it from your
+							outbox to their inbox, and turns the moment it's opened. That
+							includes your job applications, so you know which employers have
+							read yours before you follow up.
+						</p>
+					</div>
+
+					<ol className="space-y-3">
+						{receiptStages.map(({ status, label, description }) => (
+							<li
+								key={status}
+								className="flex items-center gap-4 rounded-2xl border border-border/60 bg-background/50 px-4 py-3">
+								<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+									<MailStatusIcon
+										status={status}
+										className="size-4"
+									/>
+								</span>
+								<p className="text-sm">
+									<span className="font-medium">{label}</span>
+									<span className="text-muted-foreground"> · {description}</span>
+								</p>
+							</li>
+						))}
+					</ol>
+				</GlassCard>
+			</section>
+			{/* END: Read Receipts Section */}
+
+			{/* START: FAQ Section */}
+			<section
+				data-cursor-label="Questions"
+				id="faq"
+				className="relative z-10 mx-auto max-w-3xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+				<h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+					Questions
+				</h2>
+				<div className="mt-8 space-y-3">
+					{faqs.map(({ question, answer }) => (
+						<GlassCard
+							key={question}
+							className="p-0">
+							<details className="group p-5">
+								<summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+									{question}
+									<ArrowRight className="size-4 shrink-0 text-primary transition-transform group-open:rotate-90" />
+								</summary>
+								<p className="mt-3 text-sm leading-6 text-muted-foreground">
+									{answer}
+								</p>
+							</details>
+						</GlassCard>
+					))}
+				</div>
+			</section>
+			{/* END: FAQ Section */}
+
+			{/* START: Closing CTA Section */}
+			<section
+				data-cursor-label="Get started"
+				className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+				<div className="mx-auto max-w-3xl text-center">
+					<h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+						Your next job is probably already posted.
+					</h2>
+					<p className="mt-4 text-lg leading-8 text-muted-foreground">
+						Let Black Mail find it, write the application and send it, while
+						you get on with your day.
+					</p>
+					<div className="mt-8 flex flex-wrap justify-center gap-3">
+						<Link
+							href="/register"
+							variant="outline"
+							size="lg"
+							className={`text-foreground dark:text-primary hover:text-primary-foreground dark:hover:text-primary-foreground bg-background/70 shadow-lg shadow-primary/20 backdrop-blur-sm ${magnifyHoverClass}`}>
+							<Send className="size-4" />
+							start applying
+						</Link>
+						<Link
+							href="/cv-check"
+							variant="outline"
+							size="lg"
+							className={`text-foreground dark:text-primary hover:text-primary-foreground dark:hover:text-primary-foreground border-border/70 bg-background/70 backdrop-blur-sm ${magnifyHoverClass}`}>
+							check your CV free
+						</Link>
+					</div>
+				</div>
 			</section>
 			{/* END: Closing CTA Section */}
 

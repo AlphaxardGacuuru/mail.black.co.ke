@@ -242,6 +242,7 @@ function FormReview({
 						key={field.key}
 						field={field}
 						value={answers[field.key] ?? ""}
+						coverLetter={application.coverLetter}
 						onChange={(value) =>
 							setAnswers((current) => ({ ...current, [field.key]: value }))
 						}
@@ -318,10 +319,12 @@ function FormReview({
 function FieldRow({
 	field,
 	value,
+	coverLetter,
 	onChange,
 }: {
 	field: ApplicationFormField
 	value: string
+	coverLetter: string | null
 	onChange: (value: string) => void
 }) {
 	const [, copy] = useClipboard()
@@ -373,6 +376,15 @@ function FieldRow({
 			{field.note && (
 				<p className="text-xs text-muted-foreground">{field.note}</p>
 			)}
+
+			{field.type === "file" && value === "cover_letter" && coverLetter && (
+				<details className="text-sm">
+					<summary className="cursor-pointer text-xs text-muted-foreground">
+						Read the letter
+					</summary>
+					<p className="mt-2 whitespace-pre-wrap">{coverLetter}</p>
+				</details>
+			)}
 		</li>
 	)
 }
@@ -395,7 +407,7 @@ function FieldInput({
 					? "Your CV is uploaded here."
 					: value === "cover_letter"
 						? "Your cover letter is uploaded here."
-						: (field.note || "Nothing is uploaded here.")}
+						: "Nothing is uploaded here."}
 			</p>
 		)
 	}

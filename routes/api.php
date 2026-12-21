@@ -12,6 +12,7 @@ use App\Http\Controllers\Chat\ChatLocationShareController;
 use App\Http\Controllers\Chat\ChatMessageController;
 use App\Http\Controllers\FilePondController;
 use App\Http\Controllers\IntegrationController;
+use App\Http\Controllers\Jobs\CvCheckController;
 use App\Http\Controllers\Jobs\CvRevampController;
 use App\Http\Controllers\Jobs\JobApplicationController;
 use App\Http\Controllers\Jobs\JobApplicationFormController;
@@ -243,6 +244,10 @@ Route::get('cv-revamps/{id}/download/{format}', [CvRevampController::class, 'dow
 Route::get('job-applications/{id}/cv/download', [CvRevampController::class, 'downloadTailored'])
     ->middleware('signed')
     ->name('job-applications.cv');
+
+// The free CV check on the public site, for visitors without an account
+Route::post('cv-check', [CvCheckController::class, 'store'])
+    ->middleware('throttle:'.config('job_search.cv_check.per_visitor_per_hour').',60');
 
 Route::post('webhooks/mailgun', [MailWebhookController::class, 'mailgunInbound'])
     ->middleware('verify.mailgun.webhook');

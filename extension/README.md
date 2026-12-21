@@ -32,7 +32,9 @@ Then open **Settings → Browser extension** in Black Mail and press
 
 ## For the Chrome Web Store
 
-`npm run zip` makes the upload in `.output/`.
+`npm run zip` makes the upload in `.output/`. The listing copy, permission
+justifications and images are in [STORE_LISTING.md](STORE_LISTING.md) and
+`store/`.
 
 Privacy policy (for the store listing's privacy field):
 https://mail.black.co.ke/privacy (the "Browser extension" section is at

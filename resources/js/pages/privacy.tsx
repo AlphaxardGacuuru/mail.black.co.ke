@@ -114,11 +114,16 @@ const sections: LegalSection[] = [
 					</li>
 					<li>
 						job postings, careers pages and job alert emails in your mailbox, to
-						find and match jobs and draft cover letters; and
+						find and match jobs and draft cover letters;
 					</li>
 					<li>
 						the questions on application forms, together with your profile, to
-						suggest answers.
+						suggest answers; and
+					</li>
+					<li>
+						a CV you upload to the free CV check, with any job ad you paste, to
+						score it and suggest fixes. You don't need an account for it, and we
+						don't keep the CV or the job ad afterwards.
 					</li>
 				</ul>
 				<p>
@@ -174,7 +179,8 @@ const sections: LegalSection[] = [
 						<strong>What it sends:</strong> the page address and form questions
 						go to the {LEGAL.appName} servers, which suggest answers from your
 						profile with AI. The extension then fills in those answers and
-						attaches your CV. You review the form and press Submit yourself.
+						attaches your CV and, when the form asks for one, your cover letter.
+						You review the form and press Submit yourself.
 					</li>
 					<li>
 						<strong>How the data is used:</strong> only to fill in job

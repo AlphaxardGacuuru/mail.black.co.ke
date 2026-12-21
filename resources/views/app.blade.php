@@ -12,7 +12,18 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#171717">
     <meta name="description"
-        content="An email client with read receipts built in — see when every message is queued, sent, delivered, and opened.">
+        content="Black Mail finds jobs that fit your CV every day, writes a cover letter for each one and sends your applications from your own email address. Check your CV free.">
+
+    {{-- The preview shown when a link to the site is shared (WhatsApp, X, LinkedIn) --}}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config('app.name', 'Black Mail') }}">
+    <meta property="og:title" content="Black Mail: wake up to new jobs, with the applications already written">
+    <meta property="og:description" content="Black Mail finds jobs that fit your CV every day, writes a cover letter for each one and sends your applications from your own email address. Check your CV free.">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ url('/og-image.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
 
     {{-- Inline script to detect system dark mode preference and apply it immediately --}}
     <script>

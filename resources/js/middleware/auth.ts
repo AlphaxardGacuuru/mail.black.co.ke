@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
 import { queryClient } from "@/lib/query-client"
 import Axios from "@/lib/axios"
+import { JOB_SEARCH_SETUP_URL } from "@/lib/job-application-tabs"
 import type { User } from "@/types"
 
 // After the phone has sat idle its first request often stalls instead of
@@ -91,11 +92,26 @@ export async function requireAuth() {
 	}
 }
 
+/**
+ * Where to land after signing in: users who have set up neither a domain
+ * nor job search start in the setup wizard, which asks which they want.
+ */
+export function homePath(auth: User | null): string {
+	return auth && !auth.mailgunDomains?.length && !auth.jobSearchOn
+		? JOB_SEARCH_SETUP_URL
+		: "/mail"
+}
+
+/** Navigate home once the user for a newly stored token has loaded. */
+export function goHome(navigate: (options: { to: string }) => unknown): void {
+	getAuth().then((auth) => navigate({ to: homePath(auth) }))
+}
+
 /** Redirect authenticated users away from guest-only routes (e.g. login, register). */
 export async function requireGuest() {
 	const auth = await getAuth()
 	if (auth) {
-		throw redirect({ to: "/mail" })
+		throw redirect({ to: homePath(auth) })
 	}
 }
 

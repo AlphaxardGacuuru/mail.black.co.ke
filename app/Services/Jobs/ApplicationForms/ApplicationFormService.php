@@ -180,6 +180,12 @@ class ApplicationFormService
      */
     protected function ready(JobApplication $application, JobSeekerProfile $profile, string $url, array $fields, ?string $adapter, ?string $captcha = null): void
     {
+        // Self-apply jobs get no letter when matched, so one is written the
+        // first time a form asks for it.
+        if ($application->cover_letter === null && collect($fields)->contains(fn (array $field) => $this->asksForCoverLetter($field))) {
+            $application->update($this->matcher->letter($profile, $application) ?? []);
+        }
+
         $application->update([
             'form_status' => ApplicationFormStatus::READY,
             'form' => [
@@ -383,12 +389,12 @@ class ApplicationFormService
             ->explode(' ');
         $known = fn (string $answer, string $note = '') => ['answer' => $answer, 'source' => 'known', 'note' => $note];
 
+        if ($this->asksForCoverLetter($field)) {
+            return $this->coverLetterAnswer($application, $profile, $field);
+        }
+
         if ($field['type'] === 'file') {
-            return match (true) {
-                ! preg_match('/cover|letter|motivation/', $label) => $known(self::FILE_CV, 'Your CV'),
-                $this->coverLetterText($application, $profile) !== null => $known(self::FILE_COVER_LETTER, 'Your cover letter'),
-                default => ['answer' => '', 'source' => 'unknown', 'note' => 'Add your cover letter in Settings to upload it here.'],
-            };
+            return $known(self::FILE_CV, 'Your CV');
         }
 
         $contactDetail = $profile->contactDetail($this->contactDetailKey($field, $label));
@@ -405,6 +411,45 @@ class ApplicationFormService
             $contactDetail !== null => $known($contactDetail, 'From your profile'),
             $remembered !== null => $known($remembered, 'Your answer on an earlier form'),
             default => null,
+        };
+    }
+
+    /**
+     * An upload for a cover letter, or a box to paste one into.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    protected function asksForCoverLetter(array $field): bool
+    {
+        $label = Str::lower((string) $field['label']);
+
+        return match ($field['type']) {
+            'file' => (bool) preg_match('/cover|letter|motivation/', $label),
+            'textarea' => (bool) preg_match('/cover(ing)? letter|motivation(al)? letter/', $label),
+            default => false,
+        };
+    }
+
+    /**
+     * The letter for this job: uploaded as a file, or pasted into the box.
+     * One the AI wrote is marked for the user to check.
+     *
+     * @param  array<string, mixed>  $field
+     * @return array{answer: string, source: string, note: string}|null
+     */
+    protected function coverLetterAnswer(JobApplication $application, JobSeekerProfile $profile, array $field): ?array
+    {
+        $letter = $this->coverLetterText($application, $profile);
+        $source = $application->cover_letter !== null && ! $profile->sendsCoverLetterAsWritten() ? 'drafted' : 'known';
+        $note = $source === 'drafted' ? 'Written for this job from your CV and cover letter.' : 'Your cover letter, as written.';
+
+        return match (true) {
+            $letter === null && $field['type'] === 'file' => ['answer' => '', 'source' => 'unknown', 'note' => "Your cover letter couldn't be written. Read the form again to retry."],
+            $letter === null => null,
+            $field['type'] === 'file' => ['answer' => self::FILE_COVER_LETTER, 'source' => $source, 'note' => $note],
+            // Too long for the box, so the AI writes a shorter answer.
+            ($field['maxLength'] ?? null) && mb_strlen($letter) > $field['maxLength'] => null,
+            default => ['answer' => $letter, 'source' => $source, 'note' => $note],
         };
     }
 

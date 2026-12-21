@@ -38,6 +38,8 @@ class UserResource extends JsonResource
             "mailgunAccounts" => MailgunAccountResource::collection(
                 $this->mailgunAccounts()->get()
             )->resolve(),
+            // Signing in without a domain or job search opens the setup wizard.
+            "jobSearchOn" => (bool) $this->jobSeekerProfile?->auto_apply,
             "phone" => $this->phone,
             "gender" => $this->gender,
             "avatar" => $this->avatar,

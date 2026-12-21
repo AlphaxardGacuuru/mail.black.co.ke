@@ -255,6 +255,7 @@ export default function JobForm({
 								key={field.key}
 								field={field}
 								value={answers[field.key] ?? ""}
+								coverLetter={application.coverLetter}
 								onChange={(value) =>
 									setAnswers((current) => ({ ...current, [field.key]: value }))
 								}
@@ -320,10 +321,12 @@ export default function JobForm({
 function Answer({
 	field,
 	value,
+	coverLetter,
 	onChange,
 }: {
 	field: FormField
 	value: string
+	coverLetter: string | null
 	onChange: (value: string) => void
 }) {
 	const id = `answer-${field.key}`
@@ -342,11 +345,19 @@ function Answer({
 			</label>
 
 			{field.type === "file" ? (
-				<p
-					id={id}
-					className="muted">
-					{ATTACHED[value] ?? field.note ?? "Add this on the page."}
-				</p>
+				<>
+					<p
+						id={id}
+						className="muted">
+						{ATTACHED[value] ?? field.note ?? "Add this on the page."}
+					</p>
+					{value === "cover_letter" && coverLetter && (
+						<details className="letter">
+							<summary>Read the letter</summary>
+							<p>{coverLetter}</p>
+						</details>
+					)}
+				</>
 			) : field.options.length > 0 ? (
 				<>
 					{/* Answer Start */}

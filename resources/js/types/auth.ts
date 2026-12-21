@@ -35,6 +35,7 @@ export type User = {
 	updated_at: string
 	mailgunDomains?: MailgunDomain[]
 	mailgunAccounts?: MailgunAccount[]
+	jobSearchOn?: boolean
 	[key: string]: unknown
 }
 

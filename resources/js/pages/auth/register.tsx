@@ -12,7 +12,7 @@ import { login } from "@/routes"
 import { store } from "@/routes/register"
 import toast from "@/lib/toast"
 import { useApp } from "@/contexts/AppContext"
-import { invalidateAuth } from "@/middleware/auth"
+import { goHome, invalidateAuth } from "@/middleware/auth"
 import {
 	clearReferralCode,
 	storedReferralCode,
@@ -81,9 +81,12 @@ export default function Register({
 				clearReferralCode()
 				invalidateAuth()
 
-				navigate({
-					to: tenantLogin ? "/tenant/dashboard" : "/mail",
-				})
+				if (tenantLogin) {
+					navigate({ to: "/tenant/dashboard" })
+					return
+				}
+
+				goHome(navigate)
 			})
 			.catch((err: unknown) => {
 				const e = err as {

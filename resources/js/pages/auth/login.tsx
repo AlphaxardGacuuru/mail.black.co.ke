@@ -16,7 +16,7 @@ import { store } from "@/routes/login"
 import { request } from "@/routes/password"
 import toast from "@/lib/toast"
 import { useApp } from "@/contexts/AppContext"
-import { invalidateAuth } from "@/middleware/auth"
+import { goHome, invalidateAuth } from "@/middleware/auth"
 import { withReferralCode } from "@/lib/referral"
 
 type Props = {
@@ -87,9 +87,12 @@ export default function Login({
 						props.setLocalStorage("sanctumToken", response.data.data)
 						invalidateAuth()
 
-						navigate({
-							to: tenantLogin ? "/tenant/dashboard" : "/mail",
-						})
+						if (tenantLogin) {
+							navigate({ to: "/tenant/dashboard" })
+							return
+						}
+
+						goHome(navigate)
 					})
 					.catch((err: unknown) => {
 						const e = err as {

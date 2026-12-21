@@ -117,6 +117,12 @@ class AiUsage extends Model
      */
     public const FEATURE_JOB_SALARY = 'job_salary';
 
+    /**
+     * The free CV check on the public site. Visitors have no account, so
+     * it has no user.
+     */
+    public const FEATURE_CV_CHECK = 'cv_check';
+
     protected $fillable = [
         'user_id',
         'subject_type',

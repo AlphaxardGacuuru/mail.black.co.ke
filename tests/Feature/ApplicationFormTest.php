@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Agents\ApplicationFormAgent;
+use App\Agents\JobApplicationAgent;
 use App\Enums\ApplicationFormStatus;
 use App\Enums\JobApplicationStatus;
 use App\Jobs\PrepareApplicationFormJob;
@@ -103,11 +104,12 @@ class ApplicationFormTest extends TestCase
         Process::fake(['*' => Process::result(json_encode($result))]);
     }
 
-    private function prepared(?string $captcha = null): JobApplication
+    private function prepared(?string $captcha = null, array $fields = self::FIELDS, string $letter = "Dear Hiring Manager,\n\nI have six years in audit."): JobApplication
     {
         $application = $this->manualApplication();
 
-        $this->fakeBrowser(['url' => 'https://acme.bamboohr.com/careers/12', 'adapter' => 'generic', 'captcha' => $captcha, 'blocker' => null, 'fields' => self::FIELDS]);
+        $this->fakeBrowser(['url' => 'https://acme.bamboohr.com/careers/12', 'adapter' => 'generic', 'captcha' => $captcha, 'blocker' => null, 'fields' => $fields]);
+        JobApplicationAgent::fake([['subject' => 'Application for Accountant', 'body' => $letter]]);
         ApplicationFormAgent::fake([['answers' => [
             ['key' => 'tel-phone', 'answer' => '', 'source' => 'unknown', 'note' => ''],
             ['key' => 'textarea-why', 'answer' => 'I have six years in audit.', 'source' => 'drafted', 'note' => ''],
@@ -156,7 +158,7 @@ class ApplicationFormTest extends TestCase
         $this->assertSame('check', $this->field($application, 'textarea-why')['effort']);
         $this->assertSame(['answer' => '', 'effort' => 'optional'], collect($this->field($application, 'radio-right-to-work'))->only(['answer', 'effort'])->all());
         $this->assertSame(['answer' => 'cv', 'effort' => 'filled'], collect($this->field($application, 'file-resume'))->only(['answer', 'effort'])->all());
-        $this->assertSame('optional', $this->field($application, 'file-cover')['effort']);
+        $this->assertSame(['answer' => 'cover_letter', 'effort' => 'check'], collect($this->field($application, 'file-cover'))->only(['answer', 'effort'])->all());
 
         $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/job-applications?tab=manual')
@@ -286,12 +288,15 @@ class ApplicationFormTest extends TestCase
         $this->assertNotNull($application->applied_at);
     }
 
-    public function test_the_users_cover_letter_is_uploaded_where_a_form_asks_for_one(): void
+    public function test_a_self_apply_job_gets_a_cover_letter_written_when_its_form_asks_for_one(): void
     {
-        $this->user->jobSeekerProfile->update(['cover_letter' => "Dear Hiring Manager,\n\nI'd like to join {company} as an {role}."]);
+        $this->user->jobSeekerProfile->update(['cover_letter' => "Dear Hiring Manager,\n\nI'd like to join {company}."]);
         $application = $this->prepared();
 
-        $this->assertSame(['answer' => 'cover_letter', 'effort' => 'filled'], collect($this->field($application, 'file-cover'))->only(['answer', 'effort'])->all());
+        JobApplicationAgent::assertPrompted(fn (AgentPrompt $prompt) => str_contains($prompt->prompt, "I'd like to join {company}.")
+            && str_contains($prompt->prompt, 'We need an accountant.'));
+        $this->assertSame("Dear Hiring Manager,\n\nI have six years in audit.", $application->cover_letter);
+        $this->assertSame('Written for this job from your CV and cover letter.', $this->field($application, 'file-cover')['note']);
 
         $this->actingAs($this->user, 'sanctum')
             ->get("/api/job-applications/{$application->id}/form/cover-letter")
@@ -308,12 +313,39 @@ class ApplicationFormTest extends TestCase
             && str_contains($process->input, 'Wanjiku Muhandi Cover Letter.pdf'));
     }
 
-    public function test_a_form_asking_for_a_cover_letter_says_where_to_add_one(): void
+    public function test_a_cover_letter_sent_as_written_needs_no_ai(): void
     {
+        $this->user->jobSeekerProfile->update([
+            'cover_letter' => "Dear Hiring Manager,\n\nI'd like to join {company} as an {role}.",
+            'cover_letter_mode' => 'as_is',
+        ]);
         $application = $this->prepared();
 
+        JobApplicationAgent::assertNeverPrompted();
+        $this->assertSame("Dear Hiring Manager,\n\nI'd like to join Acme Ltd as an Accountant.", $application->cover_letter);
+        $this->assertSame(['answer' => 'cover_letter', 'effort' => 'filled'], collect($this->field($application, 'file-cover'))->only(['answer', 'effort'])->all());
+    }
+
+    public function test_a_box_asking_for_a_cover_letter_is_filled_with_it(): void
+    {
+        $application = $this->prepared(fields: [
+            ['key' => 'textarea-cover', 'type' => 'textarea', 'label' => 'Cover Letter', 'required' => true, 'options' => []],
+        ]);
+
+        ApplicationFormAgent::assertNeverPrompted();
+        $this->assertSame(
+            ['answer' => "Dear Hiring Manager,\n\nI have six years in audit.", 'effort' => 'check'],
+            collect($this->field($application, 'textarea-cover'))->only(['answer', 'effort'])->all(),
+        );
+    }
+
+    public function test_a_letter_that_could_not_be_written_is_left_for_the_user(): void
+    {
+        $application = $this->prepared(letter: '');
+
+        $this->assertNull($application->cover_letter);
         $this->assertSame('', $this->field($application, 'file-cover')['answer']);
-        $this->assertStringContainsString('Settings', $this->field($application, 'file-cover')['note']);
+        $this->assertStringContainsString('Read the form again', $this->field($application, 'file-cover')['note']);
 
         $this->actingAs($this->user, 'sanctum')
             ->get("/api/job-applications/{$application->id}/form/cover-letter")

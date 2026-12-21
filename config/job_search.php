@@ -227,4 +227,12 @@ return [
         // on, and the application goes with the revamped CV.
         'tailor_wait_minutes' => 30,
     ],
+
+    // The free CV check on the public site (/cv-check). Visitors have no
+    // account, so it's capped per visitor and across everyone per day.
+    'cv_check' => [
+        'per_visitor_per_hour' => 3,
+        'daily_limit' => (int) env('CV_CHECK_DAILY_LIMIT', 200),
+        'max_job_ad_chars' => 8000,
+    ],
 ];

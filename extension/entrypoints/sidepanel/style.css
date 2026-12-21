@@ -139,6 +139,18 @@ label {
 	font-weight: 500;
 }
 
+.letter summary {
+	cursor: pointer;
+	font-size: 12px;
+	color: var(--muted-foreground);
+}
+
+.letter p {
+	margin-top: 4px;
+	white-space: pre-wrap;
+	font-size: 12px;
+}
+
 input,
 select,
 textarea {

@@ -5,6 +5,7 @@ import type { JobApplicationTab, NavItem } from "@/types"
 export const JOB_APPLICATIONS_URL = "/job-applications"
 
 export const CV_REVAMP_URL = `${JOB_APPLICATIONS_URL}/cv`
+export const JOB_SEARCH_SETUP_URL = `${JOB_APPLICATIONS_URL}/setup`
 
 export const JOB_APPLICATION_TABS: {
 	key: JobApplicationTab

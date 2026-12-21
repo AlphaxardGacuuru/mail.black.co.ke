@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import toast from "@/lib/toast"
 import { useApp } from "@/contexts/AppContext"
-import { invalidateAuth } from "@/middleware/auth"
+import { goHome, invalidateAuth } from "@/middleware/auth"
 import { CheckCircle2, Circle, Loader2 } from "lucide-react"
 import { clearReferralCode } from "@/lib/referral"
 
@@ -64,7 +64,7 @@ export default function SocialiteCallback() {
 				clearReferralCode()
 				invalidateAuth()
 				toast.success(message ?? "Logged in")
-				navigate({ to: "/mail" })
+				goHome(navigate)
 				return
 			}
 

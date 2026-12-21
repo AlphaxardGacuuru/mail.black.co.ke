@@ -38,8 +38,9 @@ setup("signs in the smoke test user", async ({ page }) => {
 		.getByRole("button", { name: /log in/i })
 		.click()
 
+	// The smoke user has no domain or job search, so it starts in the setup wizard.
 	// The app keeps the Sanctum token in localStorage, which storageState saves.
-	await expect(page).toHaveURL(/\/mail$/, { timeout: 15_000 })
+	await expect(page).toHaveURL(/\/job-applications\/setup$/, { timeout: 15_000 })
 	await expect
 		.poll(() => page.evaluate(() => localStorage.getItem("sanctumToken")))
 		.toBeTruthy()
