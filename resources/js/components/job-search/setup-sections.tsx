@@ -137,7 +137,7 @@ export function CvSection({ state }: { state: JobSearchState }) {
 				/>
 				<Button
 					type="button"
-					variant="outline"
+					variant="secondary"
 					disabled={upload.isPending}
 					onClick={() => input.current?.click()}>
 					{upload.isPending && <LoaderCircle className="size-4 animate-spin" />}
@@ -286,7 +286,7 @@ export function CoverLetterSection({ state }: { state: JobSearchState }) {
 				/>
 				<Button
 					type="button"
-					variant="outline"
+					variant="secondary"
 					disabled={upload.isPending}
 					onClick={() => input.current?.click()}>
 					{upload.isPending ? (

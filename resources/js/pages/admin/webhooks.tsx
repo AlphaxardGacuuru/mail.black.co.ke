@@ -168,7 +168,7 @@ export default function AdminWebhooks() {
 			enableSorting: false,
 			cell: ({ row }) => (
 				<Button
-					variant="outline"
+					variant="secondary"
 					size="sm"
 					onClick={() => setSelectedPayload(row.original)}>
 					View

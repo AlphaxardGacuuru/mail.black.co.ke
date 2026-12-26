@@ -125,7 +125,7 @@ export default function MailMessageBubble({
 									{message.errorMessage ? `: ${message.errorMessage}` : ""}
 								</p>
 								<Button
-									variant="outline"
+									variant="secondary"
 									size="sm"
 									disabled={isRetrying}
 									onClick={(event) => {

@@ -48,7 +48,7 @@ export default function Notifications() {
 						<div className="flex flex-wrap gap-2">
 							{unreadCount > 0 && (
 								<Button
-									variant="outline"
+									variant="secondary"
 									onClick={markAllAsRead}
 									className="gap-2">
 									<CheckCheck className="size-4" />
@@ -56,7 +56,7 @@ export default function Notifications() {
 								</Button>
 							)}
 						<Button
-							variant="outline"
+							variant="secondary"
 							onClick={clearAll}
 							disabled={deletingId === "0"}
 							className="gap-2">

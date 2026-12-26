@@ -91,7 +91,7 @@ export default function BrowserExtension() {
 
 							{data?.connected && (
 								<Button
-									variant="outline"
+									variant="secondary"
 									disabled={disconnect.isPending}
 									onClick={() =>
 										disconnect.mutate(undefined, {

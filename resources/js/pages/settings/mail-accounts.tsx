@@ -160,14 +160,14 @@ function DomainsSection({
 						</div>
 						<Button
 							type="button"
-							variant="outline"
+							variant="secondary"
 							size="sm"
 							onClick={() => editDomain(domain)}>
 							Edit
 						</Button>
 						<Button
 							type="button"
-							variant="outline"
+							variant="secondary"
 							size="sm"
 							onClick={() => destroy(domain)}>
 							Remove
@@ -179,7 +179,7 @@ function DomainsSection({
 			{!showForm && (
 				<Button
 					type="button"
-					variant="outline"
+					variant="secondary"
 					onClick={() => setShowForm(true)}>
 					<Plus className="size-4" />
 					Add domain
@@ -225,7 +225,7 @@ function DomainsSection({
 						{editingId && (
 							<Button
 								type="button"
-								variant="outline"
+								variant="secondary"
 								onClick={reset}>
 								Cancel
 							</Button>
@@ -379,7 +379,7 @@ function AccountsSection({
 						)}
 						<Button
 							type="button"
-							variant="outline"
+							variant="secondary"
 							size="sm"
 							onClick={() => editAccount(account)}>
 							Edit
@@ -387,7 +387,7 @@ function AccountsSection({
 						{!account.isPlatform && (
 							<Button
 								type="button"
-								variant="outline"
+								variant="secondary"
 								size="sm"
 								onClick={() => destroy(account)}>
 								Remove
@@ -400,7 +400,7 @@ function AccountsSection({
 			{!showForm && domains.length > 0 && (
 				<Button
 					type="button"
-					variant="outline"
+					variant="secondary"
 					onClick={() => {
 						setForm(emptyAccountForm(domains))
 						setShowForm(true)
@@ -527,7 +527,7 @@ function AccountsSection({
 						{editingId && (
 							<Button
 								type="button"
-								variant="outline"
+								variant="secondary"
 								onClick={reset}>
 								Cancel
 							</Button>

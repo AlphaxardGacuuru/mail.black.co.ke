@@ -62,6 +62,12 @@ export type AdminUser = {
 	referralsCount: number
 	/** Who this user is credited to as a referral, if anyone. */
 	referredBy: { id: string; name: string } | null
+	/** Set once the user has really installed the app. */
+	settings: { pwaInstalledAt?: string } | null
+	/** How many devices this user gets push notifications on. */
+	pushSubscriptionsCount: number
+	/** The notification categories that arrive by email, by label. */
+	emailNotifications: string[]
 	createdAt: string
 }
 

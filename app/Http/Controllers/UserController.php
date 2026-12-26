@@ -89,6 +89,20 @@ class UserController extends Controller
     }
 
     /**
+     * Record that the signed-in user installed the app.
+     */
+    public function recordPwaInstalled(): Response
+    {
+        [$saved, $message, $user] = $this->service->recordPwaInstalled();
+
+        return response([
+            'status' => $saved,
+            'message' => $message,
+            'data' => new UserResource($user),
+        ], 200);
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy(int|string $id): Response

@@ -13,6 +13,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { usePwaInstall } from "@/hooks/use-pwa-install"
 import { usePushNotifications } from "@/hooks/use-push-notifications"
+import { isMobileDevice } from "@/lib/device"
 import toast from "@/lib/toast"
 
 const ONBOARDING_SHOWN_KEY = "permissionsOnboardingShown"
@@ -68,7 +69,14 @@ export default function PermissionsOnboarding() {
 			description:
 				"Enable notifications to get messages the moment they arrive.",
 			actionLabel: "Enable",
-			isEligible: isSupported && permission !== "granted" && !isSubscribed,
+			// On a phone, only ask once the app is installed and running on its
+			// own, never in a browser tab. Skipping the step lets the walk-through
+			// finish instead of waiting on it.
+			isEligible:
+				isSupported &&
+				permission !== "granted" &&
+				!isSubscribed &&
+				(isInstalled || !isMobileDevice()),
 			request: subscribe,
 			onGranted: () =>
 				toast.success("Notifications enabled", {
@@ -172,7 +180,7 @@ export default function PermissionsOnboarding() {
 				<DialogFooter className="sm:justify-center">
 					<Button
 						type="button"
-						variant="outline"
+						variant="secondary"
 						disabled={processing}
 						onClick={skip}>
 						Not now

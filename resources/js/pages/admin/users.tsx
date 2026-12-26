@@ -94,7 +94,7 @@ function ReferredByCell({ user }: { user: AdminUser }) {
 			onOpenChange={handleOpenChange}>
 			<DialogTrigger asChild>
 				<Button
-					variant="outline"
+					variant="secondary"
 					size="sm">
 					Set referrer
 				</Button>
@@ -157,6 +157,45 @@ function ReferredByCell({ user }: { user: AdminUser }) {
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
+	)
+}
+
+/**
+ * "Notifications" cell: Push when the user has a device subscribed, then
+ * the categories they get by email as one "Email (n)" badge, so a row with
+ * every category on stays one line. Hovering it lists the categories.
+ */
+function NotificationsCell({ user }: { user: AdminUser }) {
+	const badges = [
+		...(user.pushSubscriptionsCount > 0
+			? [{ label: "Push", title: undefined }]
+			: []),
+		...(user.emailNotifications.length > 0
+			? [
+					{
+						label: `Email (${user.emailNotifications.length})`,
+						title: user.emailNotifications.join(", "),
+					},
+				]
+			: []),
+	]
+
+	if (badges.length === 0) {
+		return <span className="text-xs text-muted-foreground">None</span>
+	}
+
+	return (
+		<div className="flex flex-wrap gap-1">
+			{badges.map(({ label, title }) => (
+				<Badge
+					key={label}
+					variant="outline"
+					title={title}
+					className="text-xs font-normal whitespace-nowrap">
+					{label}
+				</Badge>
+			))}
+		</div>
 	)
 }
 
@@ -297,6 +336,27 @@ export default function AdminUsers() {
 			cell: ({ row }) => (
 				<span className="tabular-nums">{row.original.referralsCount}</span>
 			),
+		},
+		{
+			id: "installed",
+			header: "Installed",
+			enableSorting: false,
+			cell: ({ row }) =>
+				row.original.settings?.pwaInstalledAt ? (
+					<Badge
+						variant="secondary"
+						className="border-transparent bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+						Installed
+					</Badge>
+				) : (
+					<span className="text-xs text-muted-foreground">Not installed</span>
+				),
+		},
+		{
+			id: "notifications",
+			header: "Notifications",
+			enableSorting: false,
+			cell: ({ row }) => <NotificationsCell user={row.original} />,
 		},
 		{
 			accessorKey: "created_at",

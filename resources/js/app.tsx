@@ -27,6 +27,7 @@ import { captureReferralCode } from "@/lib/referral"
 import { AppProvider } from "@/contexts/AppContext"
 import { discoverPageRoutes } from "@/router/page-routes"
 import NotFound from "@/components/not-found"
+import { MobileInstallGate } from "@/components/mobile-install-gate"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -51,7 +52,7 @@ const GUEST_ONLY = new Set([
 	"auth/two-factor-challenge",
 ])
 
-const PUBLIC = new Set(["welcome", "auth/socialite-callback"])
+const PUBLIC = new Set(["welcome", "auth/socialite-callback", "auth/verify-email"])
 
 // Pages guests can open too: the ones listed above, plus any page that
 // exports `isPublic = true` (the terms and privacy policy).
@@ -78,7 +79,9 @@ function RootLayout() {
 		<QueryClientProvider client={queryClient}>
 			<AppProvider>
 				<TooltipProvider delayDuration={0}>
-					<Outlet />
+					<MobileInstallGate>
+						<Outlet />
+					</MobileInstallGate>
 				</TooltipProvider>
 				<Toaster />
 			</AppProvider>

@@ -183,7 +183,7 @@ export function MailRevampSuggestions({ body, subject, onUse }: RevampProps) {
 						key={style}
 						type="button"
 						size="sm"
-						variant="outline"
+						variant="secondary"
 						onClick={() => revamp(style, label)}
 						disabled={revampMail.isPending}
 						className="h-7 gap-1.5 rounded-full px-3 text-xs">

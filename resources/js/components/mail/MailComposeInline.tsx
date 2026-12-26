@@ -37,14 +37,14 @@ export default function MailComposeInline({
 				)}>
 				<div className="pointer-events-auto flex items-center justify-around gap-2 rounded-xl border border-white/40 bg-white/34 p-2 shadow-[0_20px_45px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-white/12 dark:bg-slate-950/20">
 					<Button
-						variant="outline"
+						variant="secondary"
 						className="flex-1"
 						onClick={() => setActiveMode("reply")}>
 						<Reply className="size-4" />
 						Reply
 					</Button>
 					<Button
-						variant="outline"
+						variant="secondary"
 						className="flex-1"
 						onClick={() => setActiveMode("reply-all")}>
 						<ReplyAll className="size-4" />
@@ -52,7 +52,7 @@ export default function MailComposeInline({
 					</Button>
 					{!jobSearchOnly && (
 						<Button
-							variant="outline"
+							variant="secondary"
 							className="flex-1"
 							onClick={() => setActiveMode("forward")}>
 							<Forward className="size-4" />

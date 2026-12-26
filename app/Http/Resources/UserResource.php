@@ -58,6 +58,17 @@ class UserResource extends JsonResource
             "referralsCount" => $this->referrals_made_count ?? $this
                 ->referralsMade()
                 ->count(),
+            "pushSubscriptionsCount" => $this->push_subscriptions_count ?? $this
+                ->pushSubscriptions()
+                ->count(),
+            // Only on the admin users list: the categories that arrive by email.
+            "emailNotifications" => $this->when($request->routeIs('admin.users.index'), function () {
+                return collect($this->notificationPreferences())
+                    ->filter(fn (array $channels) => $channels['email'])
+                    ->keys()
+                    ->map(fn (string $category) => config("notifications.categories.{$category}.label"))
+                    ->values();
+            }),
             // Only on the admin users list, which loads it.
             "referredBy" => $this->whenLoaded('referral', fn () => $this->referral?->referrer
                 ? ['id' => $this->referral->referrer->id, 'name' => $this->referral->referrer->name]

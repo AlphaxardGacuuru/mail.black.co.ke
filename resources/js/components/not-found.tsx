@@ -43,7 +43,7 @@ export default function NotFound() {
 				<div className="flex flex-wrap items-center justify-center gap-3">
 					<Link
 						href="/"
-						variant="solid"
+						variant="outline"
 						size="lg"
 						className="gap-2">
 						<Home className="size-4" />

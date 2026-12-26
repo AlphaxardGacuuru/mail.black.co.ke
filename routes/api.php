@@ -73,6 +73,9 @@ Route::middleware('auth:sanctum')->group(function () {
         "labels" => MailLabelController::class,
     ]);
 
+    // Called when the app is really installed, not just offered.
+    Route::post('pwa-installed', [UserController::class, 'recordPwaInstalled']);
+
     Route::post('push-subscriptions', [PushSubscriptionController::class, 'store']);
     Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy']);
 

@@ -36,6 +36,8 @@ export type User = {
 	mailgunDomains?: MailgunDomain[]
 	mailgunAccounts?: MailgunAccount[]
 	jobSearchOn?: boolean
+	/** Set once the app has really been installed on one of their devices. */
+	settings?: { pwaInstalledAt?: string } | null
 	[key: string]: unknown
 }
 

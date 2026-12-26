@@ -496,7 +496,7 @@ export default function JobApplications({
 								? "/settings/job-search"
 								: `${JOB_APPLICATIONS_URL}/setup`
 						}
-						variant="solid">
+						variant="outline">
 						{settings.profile?.pausedReason
 							? "Turn job search back on"
 							: settings.profile?.setupStep
@@ -583,11 +583,11 @@ export default function JobApplications({
 			{settings && (
 				<Link
 					href={`${JOB_APPLICATIONS_URL}/add`}
-					variant="solid"
+					variant="outline"
 					size="icon"
 					aria-label="Add a job"
 					title="Add a job"
-					className="fixed right-6 bottom-26 z-50 size-14 rounded-full shadow-lg md:bottom-6">
+					className="fixed right-6 bottom-26 z-50 size-14 rounded-full bg-background shadow-lg md:bottom-6">
 					<Plus
 						className="size-6"
 						strokeWidth={1.5}

@@ -33,7 +33,7 @@ class UserService extends Service
 		$query = $this->search(User::query(), $request);
 
 		return $query
-			->withCount('referralsMade')
+			->withCount(['referralsMade', 'pushSubscriptions'])
 			->with('referral.referrer:id,name')
 			->orderBy('id', 'DESC')
 			->paginate($request->integer('per_page', 15));
@@ -102,6 +102,25 @@ class UserService extends Service
 		$saved = $user->save();
 
 		return [$saved, $verified ? 'User Verified' : 'Verification Removed', $user->fresh()];
+	}
+
+	/**
+	 * Only ever called from the browser's own `appinstalled` event or an
+	 * "accepted" install prompt, so its presence means the app really is
+	 * installed (the admin users table's "Installed" column relies on it).
+	 */
+	public function recordPwaInstalled(): array
+	{
+		$user = User::query()->findOrFail($this->id);
+
+		$user->settings = [
+			...(array) ($user->settings ?? []),
+			'pwaInstalledAt' => now()->toIso8601String(),
+		];
+
+		$saved = $user->save();
+
+		return [$saved, 'App Installed', $user->fresh()];
 	}
 
 	/**

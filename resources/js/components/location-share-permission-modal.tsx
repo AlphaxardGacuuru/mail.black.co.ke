@@ -47,7 +47,7 @@ export default function LocationSharePermissionModal({
 				<DialogFooter className="sm:justify-center">
 					<Button
 						type="button"
-						variant="outline"
+						variant="secondary"
 						disabled={processing}
 						onClick={() => onOpenChange(false)}>
 						Not now

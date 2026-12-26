@@ -136,7 +136,7 @@ export default function ConversationList({
 
 				{!isLoading && hasNextPage && (
 					<Button
-						variant="outline"
+						variant="secondary"
 						size="sm"
 						className="w-full"
 						disabled={isFetchingNextPage}
