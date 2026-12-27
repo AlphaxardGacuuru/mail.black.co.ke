@@ -1,9 +1,9 @@
 import { LoaderCircle, Plus } from "lucide-react"
 import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import type { FormEvent } from "react"
 import { FilePond, registerPlugin } from "react-filepond"
 import { Head } from "@/lib/spa"
-import { useApp } from "@/contexts/AppContext"
 import FilePondController from "@/actions/App/Http/Controllers/FilePondController"
 import MailgunAccountController from "@/actions/App/Http/Controllers/Settings/MailgunAccountController"
 import MailgunDomainController from "@/actions/App/Http/Controllers/Settings/MailgunDomainController"
@@ -12,12 +12,13 @@ import Heading from "@/components/heading"
 import RichTextEditor from "@/components/rich-text-editor"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import PasswordInput from "@/components/password-input"
 import { SelectField, SelectItem } from "@/components/ui/select"
-import type { MailgunAccount, MailgunDomain } from "@/types"
+import type { MailgunAccount, MailgunDomain, User } from "@/types"
 import Axios from "@/lib/axios"
 import toast from "@/lib/toast"
-import { invalidateAuth } from "@/middleware/auth"
+import { AUTH_QUERY, invalidateAuth } from "@/middleware/auth"
 import { errorMessage } from "@/queries/job-search"
 import { edit } from "@/routes/mail-accounts"
 
@@ -546,13 +547,15 @@ function AccountsSection({
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function MailAccounts() {
-	const { auth } = useApp()
-	const [domains, setDomains] = useState<MailgunDomain[]>(
-		auth?.mailgunDomains ?? []
-	)
-	const [accounts, setAccounts] = useState<MailgunAccount[]>(
-		auth?.mailgunAccounts ?? []
-	)
+	const {
+		data: cachedAuth,
+		isFetchedAfterMount,
+		isError,
+	} = useQuery(AUTH_QUERY)
+	// The sections copy the domains and accounts once, so they wait for this
+	// visit's data rather than starting from a cached copy that may predate
+	// the last save.
+	const auth = isFetchedAfterMount ? cachedAuth : undefined
 
 	return (
 		<>
@@ -560,35 +563,62 @@ export default function MailAccounts() {
 
 			<h1 className="sr-only">Mail accounts</h1>
 
-			<div className="space-y-10">
-				<div className="space-y-6">
-					<Heading
-						variant="small"
-						title="Mailgun domains"
-						description="Register a Mailgun domain and API key once, then create email accounts under it."
-					/>
-					<DomainsSection
-						domains={domains}
-						accounts={accounts}
-						onChange={setDomains}
-						onAccountsChange={setAccounts}
-					/>
+			{!auth && !isError && (
+				<div className="space-y-4">
+					<Skeleton className="h-6 w-40" />
+					<Skeleton className="h-20 w-full" />
+					<Skeleton className="h-6 w-40" />
+					<Skeleton className="h-20 w-full" />
 				</div>
+			)}
 
-				<div className="space-y-6">
-					<Heading
-						variant="small"
-						title="Mail accounts"
-						description="Create email accounts under one of your registered domains and choose a default signature for each."
-					/>
-					<AccountsSection
-						domains={domains}
-						accounts={accounts}
-						onChange={setAccounts}
-					/>
-				</div>
-			</div>
+			{auth && (
+				<MailAccountsSections
+					key={auth.id}
+					auth={auth}
+				/>
+			)}
 		</>
+	)
+}
+
+function MailAccountsSections({ auth }: { auth: User }) {
+	const [domains, setDomains] = useState<MailgunDomain[]>(
+		auth.mailgunDomains ?? []
+	)
+	const [accounts, setAccounts] = useState<MailgunAccount[]>(
+		auth.mailgunAccounts ?? []
+	)
+
+	return (
+		<div className="space-y-10">
+			<div className="space-y-6">
+				<Heading
+					variant="small"
+					title="Mailgun domains"
+					description="Register a Mailgun domain and API key once, then create email accounts under it."
+				/>
+				<DomainsSection
+					domains={domains}
+					accounts={accounts}
+					onChange={setDomains}
+					onAccountsChange={setAccounts}
+				/>
+			</div>
+
+			<div className="space-y-6">
+				<Heading
+					variant="small"
+					title="Mail accounts"
+					description="Create email accounts under one of your registered domains and choose a default signature for each."
+				/>
+				<AccountsSection
+					domains={domains}
+					accounts={accounts}
+					onChange={setAccounts}
+				/>
+			</div>
+		</div>
 	)
 }
 

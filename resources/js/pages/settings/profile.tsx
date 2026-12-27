@@ -1,6 +1,7 @@
 import { Head } from "@/lib/spa"
 import { LoaderCircle } from "lucide-react"
 import { type FormEvent, useState } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useApp } from "@/contexts/AppContext"
 import ProfileController from "@/actions/App/Http/Controllers/Settings/ProfileController"
 import { AvatarUploadField } from "@/components/avatar-upload-field"
@@ -9,6 +10,7 @@ import Heading from "@/components/heading"
 import InputError from "@/components/input-error"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useInitials } from "@/hooks/use-initials"
 import Axios from "@/lib/axios"
 import {
@@ -17,6 +19,7 @@ import {
 	useSaveContactDetails,
 } from "@/queries/job-search"
 import toast from "@/lib/toast"
+import { AUTH_QUERY } from "@/middleware/auth"
 import { edit } from "@/routes/profile"
 import { send } from "@/routes/verification"
 import type { ContactDetails } from "@/types"
@@ -29,7 +32,16 @@ export default function Profile({
 	status?: string
 }) {
 	const { auth } = useApp()
+	const queryClient = useQueryClient()
 	const getInitials = useInitials()
+	const {
+		data: cachedAuth,
+		isFetchedAfterMount,
+		isError,
+	} = useQuery(AUTH_QUERY)
+	// The form copies its values once, so it waits for this visit's data
+	// rather than starting from a cached copy that may predate the last save.
+	const profile = isFetchedAfterMount ? cachedAuth : undefined
 	const user = {
 		name: auth?.name ?? "",
 		email: auth?.email ?? "",
@@ -64,6 +76,7 @@ export default function Profile({
 		})
 			.then((response: { data: { message?: string } }) => {
 				toast.success(response.data.message ?? "Profile updated.")
+				queryClient.invalidateQueries({ queryKey: AUTH_QUERY.queryKey })
 			})
 			.catch((err: unknown) => {
 				const e = err as {
@@ -110,78 +123,94 @@ export default function Profile({
 				/>
 				{/* Avatar End */}
 
-				<form
-					onSubmit={handleSubmit}
-					className="space-y-6">
-					<div className="grid gap-2">
-						<Input
-							id="name"
-							label="Full name"
-							className="mt-1 block w-full"
-							defaultValue={user.name}
-							name="name"
-							required
-							autoComplete="name"
-						/>
-
-						<InputError
-							className="mt-2"
-							message={errors.name}
-						/>
+				{!profile && !isError && (
+					<div className="space-y-6">
+						{Array.from({ length: 2 }).map((_, index) => (
+							<Skeleton
+								key={index}
+								className="h-14"
+							/>
+						))}
 					</div>
+				)}
 
-					<div className="grid gap-2">
-						<Input
-							id="email"
-							label="Email address"
-							type="email"
-							className="mt-1 block w-full"
-							defaultValue={user.email}
-							name="email"
-							required
-							autoComplete="username"
-							readOnly
-						/>
+				{profile && (
+					<form
+						key={profile.id}
+						onSubmit={handleSubmit}
+						className="space-y-6">
+						<div className="grid gap-2">
+							<Input
+								id="name"
+								label="Full name"
+								className="mt-1 block w-full"
+								defaultValue={profile.name}
+								name="name"
+								required
+								autoComplete="name"
+							/>
 
-						<InputError
-							className="mt-2"
-							message={errors.email}
-						/>
-					</div>
-
-					{mustVerifyEmail && user.email_verified_at === null && (
-						<div>
-							<p className="-mt-4 text-sm text-muted-foreground">
-								Your email address is unverified.{" "}
-								<button
-									type="button"
-									disabled={resendingVerification}
-									onClick={handleResendVerification}
-									className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500 disabled:pointer-events-none disabled:opacity-70">
-									{resendingVerification && (
-										<LoaderCircle className="mr-1 inline-block size-3 animate-spin" />
-									)}
-									Click here to resend the verification email.
-								</button>
-							</p>
-
-							{status === "verification-link-sent" && (
-								<div className="mt-2 text-sm font-medium text-green-600">
-									A new verification link has been sent to your email address.
-								</div>
-							)}
+							<InputError
+								className="mt-2"
+								message={errors.name}
+							/>
 						</div>
-					)}
 
-					<div className="flex items-center justify-end gap-4">
-						<Button
-							disabled={processing}
-							data-test="update-profile-button">
-							Save
-							{processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-						</Button>
-					</div>
-				</form>
+						<div className="grid gap-2">
+							<Input
+								id="email"
+								label="Email address"
+								type="email"
+								className="mt-1 block w-full"
+								defaultValue={profile.email}
+								name="email"
+								required
+								autoComplete="username"
+								readOnly
+							/>
+
+							<InputError
+								className="mt-2"
+								message={errors.email}
+							/>
+						</div>
+
+						{mustVerifyEmail && user.email_verified_at === null && (
+							<div>
+								<p className="-mt-4 text-sm text-muted-foreground">
+									Your email address is unverified.{" "}
+									<button
+										type="button"
+										disabled={resendingVerification}
+										onClick={handleResendVerification}
+										className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500 disabled:pointer-events-none disabled:opacity-70">
+										{resendingVerification && (
+											<LoaderCircle className="mr-1 inline-block size-3 animate-spin" />
+										)}
+										Click here to resend the verification email.
+									</button>
+								</p>
+
+								{status === "verification-link-sent" && (
+									<div className="mt-2 text-sm font-medium text-green-600">
+										A new verification link has been sent to your email address.
+									</div>
+								)}
+							</div>
+						)}
+
+						<div className="flex items-center justify-end gap-4">
+							<Button
+								disabled={processing}
+								data-test="update-profile-button">
+								Save
+								{processing && (
+									<LoaderCircle className="h-4 w-4 animate-spin" />
+								)}
+							</Button>
+						</div>
+					</form>
+				)}
 			</div>
 
 			<JobApplicationDetails />
