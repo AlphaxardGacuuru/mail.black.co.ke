@@ -161,6 +161,9 @@ class JobSearchTest extends TestCase
 
     public function test_myjobmag_feed_and_job_pages_are_read(): void
     {
+        // Postings older than job_search.max_posting_age_days are skipped.
+        $this->travelTo('2026-10-31 08:00:00');
+
         Http::fake([
             'www.myjobmag.co.ke/robots.txt' => Http::response("User-agent: *\nDisallow: /*?\nDisallow: /apply-now/\n"),
             'www.myjobmag.co.ke/jobsxml.xml' => Http::response(<<<'XML'

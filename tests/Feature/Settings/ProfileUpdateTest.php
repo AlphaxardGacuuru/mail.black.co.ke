@@ -33,8 +33,8 @@ class ProfileUpdateTest extends TestCase
             ]);
 
         $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('profile.edit'));
+            ->assertOk()
+            ->assertJson(['saved' => true]);
 
         $user->refresh();
 
@@ -55,8 +55,8 @@ class ProfileUpdateTest extends TestCase
             ]);
 
         $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('profile.edit'));
+            ->assertOk()
+            ->assertJson(['saved' => true]);
 
         $this->assertNotNull($user->refresh()->email_verified_at);
     }

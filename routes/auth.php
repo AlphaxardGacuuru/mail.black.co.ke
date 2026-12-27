@@ -21,6 +21,7 @@ Route::middleware('guest')->group(function() {
     Route::get('login', fn() => view('app'))->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
         ->name('login.store');
 
     Route::get('forgot-password', fn() => view('app'))

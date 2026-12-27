@@ -43,6 +43,7 @@ class JobSearchMailboxTest extends TestCase
         $mailboxes->shouldReceive('createNewMailbox')->andReturnUsing(
             fn (MailgunDomain $domain, string $address) => in_array($address, $this->onMailgun, true) ? null : 'smtp-password'
         );
+        $mailboxes->shouldReceive('removeAccount')->passthru();
         $this->app->instance(MailgunMailboxService::class, $mailboxes);
 
         $this->user = User::factory()->create(['name' => 'José Ng\'ang\'a Kamau']);

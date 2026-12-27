@@ -4,7 +4,8 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -20,46 +21,50 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_authenticate_using_the_login_screen()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['password' => Hash::make('password')]);
 
-        $response = $this->post(route('login.store'), [
+        $this->postJson(route('login.store'), [
             'email' => $user->email,
             'password' => 'password',
-        ]);
+            'device_name' => 'web',
+        ])
+            ->assertOk()
+            ->assertJsonPath('message', 'Logged in');
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false))
-            ->assertSessionHas('flash.toast.type', 'success')
-            ->assertSessionHas('flash.toast.message', 'Welcome back!');
+        $this->assertCount(1, $user->tokens()->get());
     }
 
-    public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge()
+    public function test_users_with_two_factor_enabled_get_a_pending_token_instead_of_signing_in()
     {
-        $user = User::factory()->create();
-
+        $user = User::factory()->create(['password' => Hash::make('password')]);
         $user->createTwoFactorAuth();
         $user->enableTwoFactorAuth();
 
-        $response = $this->post(route('login.store'), [
+        $response = $this->postJson(route('login.store'), [
             'email' => $user->email,
             'password' => 'password',
-        ]);
+            'device_name' => 'web',
+        ])
+            ->assertOk()
+            ->assertJsonPath('two_factor', true);
 
-        $response->assertRedirect(route('two-factor.login'));
-        $response->assertSessionHas('login.id', $user->id);
-        $this->assertGuest();
+        $this->assertSame($user->id, Cache::get("2fa_pending:{$response->json('data')}"));
+        $this->assertCount(0, $user->tokens()->get());
     }
 
     public function test_users_can_not_authenticate_with_invalid_password()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['password' => Hash::make('password')]);
 
-        $this->post(route('login.store'), [
+        $this->postJson(route('login.store'), [
             'email' => $user->email,
             'password' => 'wrong-password',
-        ]);
+            'device_name' => 'web',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('password');
 
-        $this->assertGuest();
+        $this->assertCount(0, $user->tokens()->get());
     }
 
     public function test_users_can_logout()
@@ -68,7 +73,7 @@ class AuthenticationTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('logout'));
 
-        $this->assertGuest();
+        $this->assertGuest('web');
         $response->assertStatus(200);
         $response->assertJson(['message' => 'Logged Out']);
     }
@@ -77,13 +82,15 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        RateLimiter::increment(md5('login' . implode('|', [$user->email, '127.0.0.1'])), amount: 5);
-
-        $response = $this->post(route('login.store'), [
+        $attempt = fn () => $this->postJson(route('login.store'), [
             'email' => $user->email,
             'password' => 'wrong-password',
+            'device_name' => 'web',
         ]);
 
-        $response->assertTooManyRequests();
+        collect(range(1, 5))
+            ->each(fn () => $attempt()->assertUnprocessable());
+
+        $attempt()->assertTooManyRequests();
     }
 }

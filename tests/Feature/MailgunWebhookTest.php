@@ -6,6 +6,7 @@ use App\Events\MailMessageReceivedEvent;
 use App\Events\MailMessageStatusUpdatedEvent;
 use App\Models\MailAttachment;
 use App\Models\MailgunAccount;
+use App\Models\MailgunDomain;
 use App\Models\MailgunEvent;
 use App\Models\MailMessage;
 use App\Models\MailThread;
@@ -141,9 +142,7 @@ class MailgunWebhookTest extends TestCase
         MailgunAccount::create([
             'user_id' => $user->id,
             'mailbox_address' => 'inbox@example.com',
-            'mailgun_domain' => 'example.com',
-            'mailgun_api_key' => 'key',
-            'mailgun_endpoint' => 'api.mailgun.net',
+            'mailgun_domain_id' => MailgunDomain::create(['user_id' => $user->id, 'domain' => 'example.com', 'api_key' => 'key'])->id,
         ]);
 
         $file = UploadedFile::fake()->create('report.pdf', 120, 'application/pdf');
@@ -185,9 +184,7 @@ class MailgunWebhookTest extends TestCase
         MailgunAccount::create([
             'user_id' => $user->id,
             'mailbox_address' => 'inbox@example.com',
-            'mailgun_domain' => 'example.com',
-            'mailgun_api_key' => 'key',
-            'mailgun_endpoint' => 'api.mailgun.net',
+            'mailgun_domain_id' => MailgunDomain::create(['user_id' => $user->id, 'domain' => 'example.com', 'api_key' => 'key'])->id,
         ]);
 
         $timestamp = (string) now()->timestamp;

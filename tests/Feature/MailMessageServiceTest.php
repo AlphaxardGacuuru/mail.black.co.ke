@@ -7,6 +7,7 @@ use App\Http\Services\MailMessageService;
 use App\Http\Services\MailSanitizerService;
 use App\Models\MailAttachment;
 use App\Models\MailgunAccount;
+use App\Models\MailgunDomain;
 use App\Models\MailMessage;
 use App\Models\MailThread;
 use App\Models\TemporaryUpload;
@@ -26,9 +27,7 @@ class MailMessageServiceTest extends TestCase
         $account = MailgunAccount::create([
             'user_id' => $user->id,
             'mailbox_address' => 'sender@example.com',
-            'mailgun_domain' => 'example.com',
-            'mailgun_api_key' => 'key',
-            'mailgun_endpoint' => 'api.mailgun.net',
+            'mailgun_domain_id' => MailgunDomain::create(['user_id' => $user->id, 'domain' => 'example.com', 'api_key' => 'key'])->id,
         ]);
         $user->update(['active_mailgun_account_id' => $account->id]);
 
@@ -65,9 +64,7 @@ class MailMessageServiceTest extends TestCase
         $account = MailgunAccount::create([
             'user_id' => $user->id,
             'mailbox_address' => 'sender@example.com',
-            'mailgun_domain' => 'example.com',
-            'mailgun_api_key' => 'key',
-            'mailgun_endpoint' => 'api.mailgun.net',
+            'mailgun_domain_id' => MailgunDomain::create(['user_id' => $user->id, 'domain' => 'example.com', 'api_key' => 'key'])->id,
         ]);
         $user->update(['active_mailgun_account_id' => $account->id]);
 
