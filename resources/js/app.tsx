@@ -28,6 +28,7 @@ import { AppProvider } from "@/contexts/AppContext"
 import { discoverPageRoutes } from "@/router/page-routes"
 import NotFound from "@/components/not-found"
 import { MobileInstallGate } from "@/components/mobile-install-gate"
+import { NotificationsGate } from "@/components/notifications-gate"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -80,7 +81,9 @@ function RootLayout() {
 			<AppProvider>
 				<TooltipProvider delayDuration={0}>
 					<MobileInstallGate>
-						<Outlet />
+						<NotificationsGate>
+							<Outlet />
+						</NotificationsGate>
 					</MobileInstallGate>
 				</TooltipProvider>
 				<Toaster />
