@@ -20,15 +20,12 @@ const OPEN_IN_BROWSER = [
 	/^\/email\/verify/,
 	/^\/terms$/,
 	/^\/privacy$/,
-	// The free CV check is linked from ads, so phone visitors can try it
-	// before installing.
-	/^\/cv-check$/,
 ]
 
 /**
  * On phones and tablets signed-in users only get the app installed: in a
  * browser tab every page except OPEN_IN_BROWSER is replaced by the install
- * screen. Guests browse and sign in as usual, and desktop browsers are left
+ * screen, which can't be dismissed. Guests browse and sign in as usual, and desktop browsers are left
  * alone.
  */
 export function MobileInstallGate({ children }: { children: ReactNode }) {

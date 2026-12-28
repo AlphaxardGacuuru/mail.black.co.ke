@@ -1,4 +1,4 @@
-import { Bell, Download } from "lucide-react"
+import { Bell } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { useApp } from "@/contexts/AppContext"
 import { Button } from "@/components/ui/button"
@@ -36,7 +36,7 @@ type PermissionStep = {
  */
 export default function PermissionsOnboarding() {
 	const { auth } = useApp()
-	const { canInstall, install, isInstalled, isPromptSettled } = usePwaInstall()
+	const { isInstalled } = usePwaInstall()
 	const { isSupported, permission, isSubscribed, subscribe } =
 		usePushNotifications()
 	const [active, setActive] = useState(false)
@@ -44,24 +44,6 @@ export default function PermissionsOnboarding() {
 	const [processing, setProcessing] = useState(false)
 
 	const steps: PermissionStep[] = useMemo(() => {
-		const installStep: PermissionStep | null =
-			!isInstalled && canInstall
-				? {
-						key: "install-pwa",
-						icon: Download,
-						title: "Install Black Mail",
-						description:
-							"Add the app to your home screen for quick access and a fuller mobile experience.",
-						actionLabel: "Download app",
-						isEligible: true,
-						request: install,
-						onGranted: () =>
-							toast.success("Black Mail installed", {
-								description: "You can keep using it from your home screen.",
-							}),
-					}
-				: null
-
 		const notificationsStep: PermissionStep = {
 			key: "notifications",
 			icon: Bell,
@@ -84,34 +66,18 @@ export default function PermissionsOnboarding() {
 				}),
 		}
 
-		return [...(installStep ? [installStep] : []), notificationsStep]
-	}, [
-		canInstall,
-		install,
-		isInstalled,
-		isSubscribed,
-		isSupported,
-		permission,
-		subscribe,
-	])
+		return [notificationsStep]
+	}, [isInstalled, isSubscribed, isSupported, permission, subscribe])
 
 	useEffect(() => {
-		if (
-			!auth ||
-			active ||
-			sessionStorage.getItem(ONBOARDING_SHOWN_KEY) ||
-			// Wait to know whether the install step applies before activating
-			// — otherwise notifications can win the race and show first, or
-			// the install step can get skipped for the session.
-			!isPromptSettled
-		) {
+		if (!auth || active || sessionStorage.getItem(ONBOARDING_SHOWN_KEY)) {
 			return
 		}
 
 		sessionStorage.setItem(ONBOARDING_SHOWN_KEY, "1")
 		setStepIndex(0)
 		setActive(true)
-	}, [auth, active, isPromptSettled])
+	}, [auth, active])
 
 	useEffect(() => {
 		if (!active) {
