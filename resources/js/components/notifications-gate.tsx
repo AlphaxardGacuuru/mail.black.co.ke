@@ -21,8 +21,10 @@ const GATE_REFRESH_EVENT = "notifications-gate:refresh"
 const ALWAYS_OPEN = [/^\/terms$/, /^\/privacy$/]
 
 /**
- * Notifications are how new mail reaches you, so in the installed app on a phone or tablet this screen
- * stands in front of every page until they're on for this device. Browsers
+ * Notifications are how new mail reaches you, so this screen stands in front
+ * of every page until they're on for this device: in any desktop browser, and
+ * on a phone or tablet once the app is installed (MobileInstallGate asks for
+ * that first, since push only works there in the installed app). Browsers
  * without push are let through, since there's nothing to turn on.
  */
 export function useIsNotificationsGated(): boolean {
@@ -34,7 +36,10 @@ export function useIsNotificationsGated(): boolean {
 	const [turnedOff, setTurnedOff] = useState(pushTurnedOffHere)
 
 	// Neither can change during a visit (installing opens a new window).
-	const mustNotifyHere = useMemo(() => isMobileDevice() && isStandalone(), [])
+	const mustNotifyHere = useMemo(
+		() => (isMobileDevice() ? isStandalone() : true),
+		[]
+	)
 
 	// Picks up allowing them in the browser's site settings, or from the
 	// gate, without a reload.
