@@ -145,6 +145,30 @@ class BrowserExtensionTest extends TestCase
         $this->assertSame('extension', $application->fresh()->form['adapter']);
     }
 
+    public function test_a_long_list_of_choices_is_kept_whole(): void
+    {
+        $application = $this->manualApplication();
+        $countries = collect(range(1, 400))
+            ->map(fn (int $number) => "Country {$number}")
+            ->push('Kenya')
+            ->all();
+
+        ApplicationFormAgent::fake([['answers' => [
+            ['key' => 'select-country', 'answer' => 'kenya', 'source' => 'known', 'note' => ''],
+        ]]]);
+
+        $this->actingAs($this->user, 'sanctum')
+            ->postJson("/api/job-applications/{$application->id}/form/read", [
+                'url' => 'https://boards.greenhouse.io/acme/jobs/12',
+                'fields' => [
+                    ['key' => 'select-country', 'type' => 'select', 'label' => 'Country', 'required' => true, 'options' => $countries],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonCount(401, 'data.form.fields.0.options')
+            ->assertJsonPath('data.form.fields.0.answer', 'Kenya');
+    }
+
     public function test_reading_a_form_checks_what_the_extension_sends(): void
     {
         $application = $this->manualApplication();

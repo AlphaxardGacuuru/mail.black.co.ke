@@ -129,7 +129,7 @@ class JobApplicationFormController extends Controller
             'fields.*.type' => 'required|string|alpha_dash|max:30',
             'fields.*.label' => 'nullable|string|max:1000',
             'fields.*.required' => 'boolean',
-            'fields.*.options' => 'array|max:300',
+            'fields.*.options' => 'array|max:2000',
             'fields.*.options.*' => 'nullable|string|max:500',
             'fields.*.group' => 'nullable|string|max:500',
             'fields.*.accept' => 'nullable|string|max:200',

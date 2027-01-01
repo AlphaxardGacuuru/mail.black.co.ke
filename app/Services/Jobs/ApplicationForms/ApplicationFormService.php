@@ -46,6 +46,11 @@ class ApplicationFormService
     // Forms read by the browser extension, in the user's own browser.
     public const ADAPTER_EXTENSION = 'extension';
 
+    // Longer lists of choices (every country, every university) are left
+    // out of the AI prompt. The AI answers in its own words, which still
+    // count when they match one of the choices.
+    protected const MAX_PROMPT_OPTIONS = 300;
+
     protected const BLOCKERS = [
         'sign_in' => 'This site asks you to sign in before applying, so apply on the site.',
         'bot_wall' => 'This site turns away automated browsers, so apply on the site.',
@@ -342,7 +347,8 @@ class ApplicationFormService
         $fields = collect($fields)->map(fn (array $field) => [
             ...$field,
             'label' => Str::limit((string) $field['label'], 500, ''),
-            'options' => array_slice((array) ($field['options'] ?? []), 0, 300),
+            // All of them, so the user can pick any choice the form has.
+            'options' => (array) ($field['options'] ?? []),
             'answer' => '',
             'effort' => null,
             'note' => '',
@@ -502,6 +508,8 @@ class ApplicationFormService
                         "Questions:\n".$fields
                             ->map(fn (array $field) => collect($field)
                                 ->only(['key', 'label', 'type', 'required', 'options', 'group', 'maxLength'])
+                                ->when(count($field['options']) > self::MAX_PROMPT_OPTIONS, fn (Collection $question) => $question
+                                    ->forget('options'))
                                 ->filter(fn ($value) => $value !== null && $value !== [])
                                 ->all())
                             ->toJson(JSON_UNESCAPED_UNICODE),
