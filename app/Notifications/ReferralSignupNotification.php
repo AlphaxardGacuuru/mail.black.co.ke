@@ -62,6 +62,7 @@ class ReferralSignupNotification extends Notification implements ShouldQueue
             ->badge('/notification-badge-192x192.png')
             ->body($this->bodyLine())
             ->openAction('referrals', 'Invite More Friends', '/settings/referrals')
+            ->turnOffAction($notifiable, $this->category())
             ->data(['url' => '/settings/referrals']);
     }
 }

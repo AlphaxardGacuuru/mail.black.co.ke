@@ -40,22 +40,37 @@ class WebPushMessage extends BaseWebPushMessage
     /**
      * A button that posts to the signed $route in the background. The
      * signature stands in for the user's token, and only allows this one
-     * action, until it expires.
+     * action, until it expires. If the post fails, $fallbackUrl opens
+     * instead, or the notification's own url when there isn't one.
      *
      * @param  array<string, mixed>  $parameters
      */
-    public function signedAction(string $action, string $title, string $route, array $parameters): static
+    public function signedAction(string $action, string $title, string $route, array $parameters, ?string $fallbackUrl = null): static
     {
-        $this->links[$action] = [
+        $this->links[$action] = array_filter([
             'post' => URL::temporarySignedRoute(
                 $route,
                 now()->addDays(self::SIGNED_ACTION_LIFETIME_DAYS),
                 $parameters,
                 absolute: false
             ),
-        ];
+            'url' => $fallbackUrl,
+        ]);
 
         return $this->action($title, $action);
+    }
+
+    /**
+     * A "Turn Off" button that stops push notifications of this
+     * config/notifications.php category, in the background. Browsers show
+     * at most 2 buttons, so a notification using this keeps one other.
+     */
+    public function turnOffAction(object $notifiable, string $category): static
+    {
+        return $this->signedAction('turn-off', 'Turn Off', 'push-actions.notifications.turn-off', [
+            'user' => $notifiable->id,
+            'category' => $category,
+        ], '/settings/notifications');
     }
 
     /**

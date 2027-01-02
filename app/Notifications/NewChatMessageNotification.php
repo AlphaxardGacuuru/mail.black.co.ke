@@ -68,11 +68,11 @@ class NewChatMessageNotification extends Notification implements ShouldQueue
             ->renotify()
             // Handled in resources/js/sw.ts's notificationclick listener.
             // Browsers that support notification actions show at most 2.
-            ->openAction('reply', 'Reply', "/chats/{$conversationId}/show")
             ->signedAction('mark-read', 'Mark As Read', 'push-actions.chat.conversations.read', [
                 'user' => $notifiable->id,
                 'conversation' => $conversationId,
             ])
+            ->turnOffAction($notifiable, $this->category())
             ->data(['url' => "/chats/{$conversationId}/show"]);
     }
 

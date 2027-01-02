@@ -59,7 +59,7 @@ class JobApplicationFailedNotification extends Notification implements ShouldQue
 			->body("{$this->application->posting->apply_email} did not accept it. You may want to apply another way.")
 			->when($this->application->posting->url, fn (WebPushMessage $message, string $url) => $message
 				->openAction('posting', 'Open Posting', $url))
-			->openAction('applications', 'View Applications', '/job-applications/closed')
+			->turnOffAction($notifiable, $this->category())
 			->data(['url' => '/job-applications/closed'])
 			->options(['TTL' => 86400]);
 	}

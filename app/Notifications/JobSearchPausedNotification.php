@@ -52,8 +52,8 @@ class JobSearchPausedNotification extends Notification implements ShouldQueue
 			->title('Job Search Paused')
 			->icon('/notification-icon-192x192.png')
 			->body($this->reason ?? 'Check your settings before turning it back on.')
-			->openAction('settings', 'Check Settings', '/settings/job-search')
 			->openAction('applications', 'View Applications', '/job-applications')
+			->turnOffAction($notifiable, $this->category())
 			->data(['url' => '/settings/job-search'])
 			->options(['TTL' => 86400]);
 	}

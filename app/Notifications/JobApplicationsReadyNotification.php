@@ -51,8 +51,8 @@ class JobApplicationsReadyNotification extends Notification
 			->title($this->title())
 			->icon('/notification-icon-192x192.png')
 			->body('Review them before they are sent.')
-			->openAction('review', 'Review', '/job-applications')
 			->openAction('settings', 'Job Search Settings', '/settings/job-search')
+			->turnOffAction($notifiable, $this->category())
 			->data(['url' => '/job-applications'])
 			->options(['TTL' => 86400]);
 	}

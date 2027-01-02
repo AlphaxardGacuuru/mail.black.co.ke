@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\MailFolder;
 use App\Events\ChatConversationReadEvent;
 use App\Http\Services\ChatConversationService;
 use App\Http\Services\MailThreadService;
@@ -46,23 +45,6 @@ class PushActionController extends Controller
     }
 
     /**
-     * "Archive" on new mail.
-     */
-    public function archiveMailThread(User $user, MailThread $thread): JsonResponse
-    {
-        abort_unless($thread->user_id === $user->id, 403);
-
-        [$status] = $this->mailThreadService
-            ->actingFor($user)
-            ->update($thread->id, MailFolder::ARCHIVE->value, null, null);
-
-        return response()->json([
-            'status' => $status,
-            'message' => 'Thread Archived',
-        ]);
-    }
-
-    /**
      * "Mark As Read" on a chat message, which also shows the sender the
      * read receipt, as reading it in the app does.
      */
@@ -85,6 +67,34 @@ class PushActionController extends Controller
         return response()->json([
             'status' => $status,
             'message' => $message,
+        ]);
+    }
+
+    /**
+     * "Turn Off" on any notification the user can switch off in Settings →
+     * Notifications: stops its push notifications, leaving in-app and email
+     * as they were. The service worker shows the confirmation.
+     */
+    public function turnOffNotification(User $user, string $category): JsonResponse
+    {
+        $label = config("notifications.categories.{$category}.label");
+
+        abort_unless($label, 404);
+
+        $user->notification_preferences = array_replace_recursive(
+            $user->notification_preferences ?? [],
+            [$category => ['push' => false]]
+        );
+        $user->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Notifications Turned Off',
+            'confirmation' => [
+                'title' => 'Notifications Turned Off',
+                'body' => "You won't get \"{$label}\" push notifications any more. Turn them back on in Settings → Notifications.",
+                'url' => '/settings/notifications',
+            ],
         ]);
     }
 

@@ -59,8 +59,8 @@ class JobApplicationRepliedNotification extends Notification implements ShouldQu
 			->title($this->title())
 			->icon('/notification-icon-192x192.png')
 			->body('Read the reply in your inbox.')
-			->openAction('read', 'Read Reply', $this->url())
 			->openAction('applications', 'View Applications', '/job-applications/sent')
+			->turnOffAction($notifiable, $this->category())
 			->data(['url' => $this->url()])
 			->options(['TTL' => 86400]);
 	}

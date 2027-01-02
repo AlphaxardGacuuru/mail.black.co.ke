@@ -238,8 +238,13 @@ type PushAction = { action: string; title: string }
 
 // What each button does, keyed by its action name (see
 // App\Notifications\Messages\WebPushMessage): open a page, or post to a
-// signed link in the background.
+// signed link in the background. A posting button's url is the page to open
+// if the post fails.
 type PushActionLink = { url?: string; post?: string }
+
+// A notification a background button shows when it's done, e.g. "Turn Off"
+// saying the notification is now off and where to turn it back on.
+type PushActionConfirmation = { title: string; body: string; url: string }
 
 type PushNotificationData = {
 	url?: string
@@ -322,8 +327,8 @@ function openUrl(url: string) {
 
 // Posts a button's signed link. The signature stands in for the user's
 // token, which the service worker can't read from the tab's localStorage.
-// If it fails (the link expired or the phone is offline) the
-// notification's page opens instead, so the user can do it in the app.
+// If it fails (the link expired or the phone is offline) the fallback page
+// opens instead, so the user can do it in the app.
 function runSignedAction(post: string, fallbackUrl?: string) {
 	return fetch(new URL(post, self.location.origin), {
 		method: "POST",
@@ -333,6 +338,20 @@ function runSignedAction(post: string, fallbackUrl?: string) {
 			if (!response.ok) {
 				throw new Error(`Push action failed with ${response.status}`)
 			}
+
+			return response.json() as Promise<{ confirmation?: PushActionConfirmation }>
+		})
+		.then(({ confirmation }) => {
+			if (!confirmation) {
+				return
+			}
+
+			return self.registration.showNotification(confirmation.title, {
+				body: confirmation.body,
+				icon: "/notification-icon-192x192.png",
+				badge: "/notification-badge-192x192.png",
+				data: { url: confirmation.url },
+			})
 		})
 		.catch(() => (fallbackUrl ? openUrl(fallbackUrl) : undefined))
 }
@@ -345,7 +364,7 @@ self.addEventListener("notificationclick", (event) => {
 	const link = event.action ? data?.actions?.[event.action] : undefined
 
 	if (link?.post) {
-		event.waitUntil(runSignedAction(link.post, data?.url))
+		event.waitUntil(runSignedAction(link.post, link.url ?? data?.url))
 
 		return
 	}

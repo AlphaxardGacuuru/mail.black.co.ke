@@ -66,6 +66,7 @@ class NewStoryNotification extends Notification implements ShouldQueue
 				->image(Storage::disk('public')->url($path)))
 			->tag('story-'.$this->story->id)
 			->openAction('view', 'View Story', $this->url())
+			->turnOffAction($notifiable, $this->category())
 			->data(['url' => $this->url()])
 			// Not delivered once the story has expired.
 			->options(['TTL' => max(60, (int) now()->diffInSeconds($this->story->created_at->addDay()))]);

@@ -56,6 +56,7 @@ class JobsToApplyManuallyNotification extends Notification
 			->icon('/notification-icon-192x192.png')
 			->body('These employers take applications on their own sites.')
 			->openAction('see', 'See Jobs', '/job-applications/manual')
+			->turnOffAction($notifiable, $this->category())
 			->data(['url' => '/job-applications/manual'])
 			->options(['TTL' => 86400]);
 	}

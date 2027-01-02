@@ -73,10 +73,7 @@ class NewMailReceivedNotification extends Notification
 				'user' => $notifiable->id,
 				'thread' => $this->mailMessage->mail_thread_id,
 			])
-			->signedAction('archive', 'Archive', 'push-actions.threads.archive', [
-				'user' => $notifiable->id,
-				'thread' => $this->mailMessage->mail_thread_id,
-			])
+			->turnOffAction($notifiable, $this->category())
 			->data(['url' => $this->url()])
 			->options(['TTL' => 300]);
 	}

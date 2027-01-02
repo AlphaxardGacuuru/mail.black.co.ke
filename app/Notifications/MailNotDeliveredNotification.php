@@ -62,6 +62,7 @@ class MailNotDeliveredNotification extends Notification implements ShouldQueue
 			->icon('/notification-icon-192x192.png')
 			->body($this->summary())
 			->openAction('message', 'Open Message', $this->url())
+			->turnOffAction($notifiable, $this->category())
 			->data(['url' => $this->url()])
 			->options(['TTL' => 86400]);
 	}

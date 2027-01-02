@@ -14,6 +14,7 @@ use App\Notifications\NewMailReceivedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
+use NotificationChannels\WebPush\WebPushChannel;
 use Tests\TestCase;
 
 class PushActionTest extends TestCase
@@ -82,7 +83,7 @@ class PushActionTest extends TestCase
 
         $push = $this->push(new NewMailReceivedNotification($mail), $user);
 
-        $this->assertSame(['mark-read', 'archive'], array_column($push['actions'], 'action'));
+        $this->assertSame(['mark-read', 'turn-off'], array_column($push['actions'], 'action'));
         $this->assertSame("/mail/{$mail->mail_thread_id}/show", $push['data']['url']);
 
         $this->postJson($push['data']['actions']['mark-read']['post'])
@@ -93,20 +94,6 @@ class PushActionTest extends TestCase
         $this->assertFalse($mail->thread->fresh()->has_unread);
     }
 
-    public function test_archive_moves_the_mail_thread_to_the_archive(): void
-    {
-        $user = User::factory()->create();
-        $mail = $this->unreadMail($user);
-
-        $push = $this->push(new NewMailReceivedNotification($mail), $user);
-
-        $this->postJson($push['data']['actions']['archive']['post'])
-            ->assertOk()
-            ->assertJson(['status' => true]);
-
-        $this->assertSame('archive', $mail->fresh()->folder);
-    }
-
     public function test_mark_as_read_reads_the_chat_and_sends_the_read_receipt(): void
     {
         $sender = User::factory()->create();
@@ -115,8 +102,7 @@ class PushActionTest extends TestCase
 
         $push = $this->push(new NewChatMessageNotification($message), $recipient);
 
-        $this->assertSame(['reply', 'mark-read'], array_column($push['actions'], 'action'));
-        $this->assertSame("/chats/{$message->conversation_id}/show", $push['data']['actions']['reply']['url']);
+        $this->assertSame(['mark-read', 'turn-off'], array_column($push['actions'], 'action'));
 
         $this->postJson($push['data']['actions']['mark-read']['post'])
             ->assertOk();
@@ -202,7 +188,6 @@ class PushActionTest extends TestCase
 
         collect([
             ['push-actions.threads.read', ['thread' => $mail->mail_thread_id]],
-            ['push-actions.threads.archive', ['thread' => $mail->mail_thread_id]],
             ['push-actions.chat.conversations.read', ['conversation' => $chat->conversation_id]],
         ])
             ->each(fn (array $action) => $this
@@ -215,8 +200,66 @@ class PushActionTest extends TestCase
                 ->assertForbidden());
 
         $this->assertFalse($mail->fresh()->is_read);
-        $this->assertSame('inbox', $mail->fresh()->folder);
         Event::assertNotDispatched(ChatConversationReadEvent::class);
+    }
+
+    public function test_turn_off_stops_only_that_notifications_pushes(): void
+    {
+        $user = User::factory()->create();
+        $mail = $this->unreadMail($user);
+
+        $push = $this->push(new NewMailReceivedNotification($mail), $user);
+
+        $this->assertSame('/settings/notifications', $push['data']['actions']['turn-off']['url']);
+
+        $this->postJson($push['data']['actions']['turn-off']['post'])
+            ->assertOk()
+            ->assertJsonPath('confirmation.title', 'Notifications Turned Off')
+            ->assertJsonPath('confirmation.url', '/settings/notifications');
+
+        $user->refresh();
+
+        $this->assertFalse($user->wantsNotification('new_mail', 'push'));
+        $this->assertTrue($user->wantsNotification('new_mail', 'in_app'));
+        $this->assertTrue($user->wantsNotification('new_chat_message', 'push'));
+        $this->assertNotContains(WebPushChannel::class, (new NewMailReceivedNotification($mail))->via($user));
+    }
+
+    public function test_turn_off_needs_a_signed_link_for_a_known_category(): void
+    {
+        $owner = User::factory()->create();
+        $intruder = User::factory()->create();
+
+        $this->postJson(URL::temporarySignedRoute(
+            'push-actions.notifications.turn-off',
+            now()->addDay(),
+            ['user' => $owner->id, 'category' => 'not_a_category'],
+            absolute: false
+        ))
+            ->assertNotFound();
+
+        $this->postJson("/api/push-actions/{$owner->id}/notifications/new_mail/turn-off")
+            ->assertForbidden();
+
+        $this->postJson(URL::temporarySignedRoute(
+            'push-actions.notifications.turn-off',
+            now()->addDay(),
+            ['user' => $intruder->id, 'category' => 'new_mail'],
+            absolute: false
+        ))
+            ->assertOk();
+
+        $this->assertTrue($owner->fresh()->wantsNotification('new_mail', 'push'));
+        $this->assertFalse($intruder->fresh()->wantsNotification('new_mail', 'push'));
+    }
+
+    public function test_every_notification_the_user_can_switch_off_has_a_turn_off_button(): void
+    {
+        collect(glob(app_path('Notifications/*.php')))
+            ->map(fn (string $path) => file_get_contents($path))
+            ->filter(fn (string $source) => str_contains($source, 'function toWebPush')
+                && str_contains($source, 'RespectsNotificationPreferences'))
+            ->each(fn (string $source) => $this->assertStringContainsString('->turnOffAction($notifiable, $this->category())', $source));
     }
 
     public function test_every_web_push_notification_has_a_button(): void

@@ -225,12 +225,12 @@ Route::prefix('push-actions/{user}')
     ->group(function () {
         Route::post('threads/{thread}/read', 'readMailThread')
             ->name('threads.read');
-        Route::post('threads/{thread}/archive', 'archiveMailThread')
-            ->name('threads.archive');
         Route::post('chat/conversations/{conversation}/read', 'readChatConversation')
             ->name('chat.conversations.read');
         Route::post('users/{subject}/verify', 'verifyUser')
             ->name('users.verify');
+        Route::post('notifications/{category}/turn-off', 'turnOffNotification')
+            ->name('notifications.turn-off');
     });
 
 // Signed links, for <img> tags, which can't send the bearer token.
